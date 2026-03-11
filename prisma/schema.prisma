@@ -1,0 +1,206 @@
+generator client {
+    provider = "prisma-client-js"
+    binaryTargets = ["native", "debian-openssl-1.0.x", "debian-openssl-1.1.x"]
+    output = "/home/xjagmwxs/reveal-iq/node_modules/.prisma/client"
+}
+
+datasource db {
+    provider = "postgresql"
+    url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  password      String
+  name          String
+  role          String    @default("user")
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  deals         Deal[]    @relation("DealOwner")
+  contacts      Contact[] @relation("ContactOwner")
+  organizations Organization[] @relation("OrganizationOwner")
+  activities    Activity[]
+  goals         Goal[]
+  workspaces    WorkspaceMember[]
+  ownedWorkspaces Workspace[] @relation("WorkspaceOwner")
+  subscriptions Subscription[]
+  payments      Payment[]
+  passwordResetTokens PasswordResetToken[]
+}
+
+model Workspace {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  description String?
+  ownerId     String
+  plan        String   @default("free") // free, starter, pro, enterprise
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  owner       User     @relation("WorkspaceOwner", fields: [ownerId], references: [id])
+  members     WorkspaceMember[]
+  organizations Organization[]
+  contacts    Contact[]
+  deals       Deal[]
+}
+
+model WorkspaceMember {
+  id          String   @id @default(cuid())
+  workspaceId String
+  userId      String
+  role        String   @default("member") // owner, admin, member, viewer
+  joinedAt    DateTime @default(now())
+  
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@unique([workspaceId, userId])
+}
+
+model Organization {
+  id            String    @id @default(cuid())
+  companyName   String
+  industry      String?
+  website       String?
+  location      String?
+  size          String?
+  annualRevenue Decimal?  @db.Decimal(15, 2)
+  ownerId       String
+  workspaceId   String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  owner         User      @relation("OrganizationOwner", fields: [ownerId], references: [id])
+  workspace     Workspace? @relation(fields: [workspaceId], references: [id], onDelete: SetNull)
+  contacts      Contact[]
+  deals         Deal[]
+}
+
+model Contact {
+  id             String    @id @default(cuid())
+  name           String
+  email          String?
+  phone          String?
+  position       String?
+  notes          String?   @db.Text
+  organizationId String?
+  ownerId        String
+  workspaceId    String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  owner          User      @relation("ContactOwner", fields: [ownerId], references: [id])
+  workspace      Workspace? @relation(fields: [workspaceId], references: [id], onDelete: SetNull)
+  deals          Deal[]
+}
+
+model Deal {
+  id               String    @id @default(cuid())
+  name             String
+  organizationId   String?
+  contactId        String?
+  ownerId          String
+  workspaceId      String?
+  stage            String    @default("Lead")
+  status           String    @default("Open")
+  value            Decimal   @default(0) @db.Decimal(15, 2)
+  probability      Int       @default(10)
+  expectedClose    DateTime?
+  source           String?
+  lossReason       String?
+  priority         String    @default("Medium")
+  notes            String?   @db.Text
+  lastContactDate  DateTime  @default(now())
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  
+  organization     Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  contact          Contact?   @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  owner            User       @relation("DealOwner", fields: [ownerId], references: [id])
+  workspace        Workspace? @relation(fields: [workspaceId], references: [id], onDelete: SetNull)
+  activities       Activity[]
+}
+
+model Activity {
+  id        String   @id @default(cuid())
+  dealId    String
+  userId    String
+  type      String
+  notes     String?  @db.Text
+  date      DateTime @default(now())
+  createdAt DateTime @default(now())
+  
+  deal      Deal     @relation(fields: [dealId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+model Goal {
+  id          String   @id @default(cuid())
+  userId      String
+  type        String   @default("monthly") // monthly, quarterly, yearly
+  targetValue Decimal  @db.Decimal(15, 2)
+  month       Int?     // 1-12 for monthly goals
+  quarter     Int?     // 1-4 for quarterly goals
+  year        Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  user        User     @relation(fields: [userId], references: [id])
+  
+  @@unique([userId, type, year, month])
+  @@unique([userId, type, year, quarter])
+}
+
+model Subscription {
+  id                String    @id @default(cuid())
+  userId            String
+  plan              String    // starter, professional, enterprise
+  status            String    @default("pending") // pending, active, cancelled, expired
+  amount            Decimal   @db.Decimal(10, 2)
+  currency          String    @default("ZAR")
+  billingCycle      String    @default("monthly") // monthly, yearly
+  currentPeriodStart DateTime?
+  currentPeriodEnd  DateTime?
+  cancelledAt       DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  
+  user              User      @relation(fields: [userId], references: [id])
+  payments          Payment[]
+}
+
+model Payment {
+  id              String   @id @default(cuid())
+  subscriptionId  String?
+  userId          String
+  amount          Decimal  @db.Decimal(10, 2)
+  currency        String   @default("ZAR")
+  status          String   @default("pending") // pending, completed, failed, refunded
+  paymentMethod   String?  // credit_card, eft, paypal
+  paymentGateway  String   @default("payfast")
+  gatewayPaymentId String? // PayFast payment ID
+  gatewayReference String? // m_payment_id
+  description     String?
+  metadata        Json?
+  paidAt          DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  subscription    Subscription? @relation(fields: [subscriptionId], references: [id])
+  user            User          @relation(fields: [userId], references: [id])
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+  
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
