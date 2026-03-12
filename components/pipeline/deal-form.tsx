@@ -95,7 +95,7 @@ export default function DealForm({ open, onClose, deal, onSave }: DealFormProps)
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.name) {
-      toast.error('Deal name is required');
+      toast.error(t('pipeline.dealName') + ' ' + t('common.required').toLowerCase());
       return;
     }
 
@@ -118,14 +118,14 @@ export default function DealForm({ open, onClose, deal, onSave }: DealFormProps)
       });
 
       if (res.ok) {
-        toast.success(deal ? 'Deal updated!' : 'Deal created!');
+        toast.success(deal ? t('pipeline.editDeal') + ' ✓' : t('pipeline.newDeal') + ' ✓');
         onSave();
         onClose();
       } else {
-        toast.error('Failed to save deal');
+        toast.error(t('errors.generic'));
       }
     } catch (error) {
-      toast.error('Something went wrong');
+      toast.error(t('errors.generic'));
     } finally {
       setLoading(false);
     }
@@ -159,7 +159,7 @@ export default function DealForm({ open, onClose, deal, onSave }: DealFormProps)
                   <SelectValue placeholder={t('pipeline.organization')} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="__none__">None</SelectItem>
+                  <SelectItem value="__none__">{t('common.none')}</SelectItem>
                   {organizations.map((org) => (
                     <SelectItem key={org.id} value={org.id}>
                       {org.companyName}
@@ -264,7 +264,7 @@ export default function DealForm({ open, onClose, deal, onSave }: DealFormProps)
                   <SelectValue placeholder={t('pipeline.source')} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="__none__">None</SelectItem>
+                  <SelectItem value="__none__">{t('common.none')}</SelectItem>
                   {SOURCES.map((source) => (
                     <SelectItem key={source} value={source}>
                       {source}

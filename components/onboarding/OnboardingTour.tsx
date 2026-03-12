@@ -93,7 +93,7 @@ export default function OnboardingTour() {
   const [isVisible, setIsVisible] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
   const [direction, setDirection] = useState(1);
-  const { language } = useTranslation();
+  const { t, language } = useTranslation();
 
   useEffect(() => {
     const completed = localStorage.getItem(TOUR_STORAGE_KEY);
@@ -234,7 +234,7 @@ export default function OnboardingTour() {
                   onClick={completeTour}
                   className="text-sm text-slate-500 hover:text-slate-300 transition-colors px-3 py-2"
                 >
-                  {lang === 'fr' ? 'Passer' : lang === 'es' ? 'Omitir' : 'Skip Tour'}
+                  {t('onboarding.skipTour')}
                 </button>
 
                 <div className="flex gap-2">
@@ -246,7 +246,7 @@ export default function OnboardingTour() {
                       className="flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium text-slate-300 bg-slate-800 hover:bg-slate-700 rounded-xl transition-colors"
                     >
                       <ChevronLeft className="w-4 h-4" />
-                      {lang === 'fr' ? 'Précédent' : lang === 'es' ? 'Anterior' : 'Back'}
+                      {t('onboarding.back')}
                     </motion.button>
                   )}
                   <motion.button
@@ -256,8 +256,8 @@ export default function OnboardingTour() {
                     className="flex items-center gap-1.5 px-5 py-2.5 text-sm font-medium text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 rounded-xl shadow-lg shadow-indigo-600/25 transition-all"
                   >
                     {currentStep === tourSteps.length - 1
-                      ? (lang === 'fr' ? 'Commencer' : lang === 'es' ? 'Empezar' : 'Get Started')
-                      : (lang === 'fr' ? 'Suivant' : lang === 'es' ? 'Siguiente' : 'Next')}
+                      ? t('onboarding.getStarted')
+                      : t('onboarding.next')}
                     <ChevronRight className="w-4 h-4" />
                   </motion.button>
                 </div>

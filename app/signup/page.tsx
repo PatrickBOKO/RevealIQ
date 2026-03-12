@@ -8,10 +8,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Mail, Lock, User, TrendingUp, ArrowRight } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { useTranslation } from '@/contexts/language-context';
 
 export default function SignupPage() {
   const { data: session, status } = useSession() || {};
   const router = useRouter();
+  const { t } = useTranslation();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -37,11 +39,10 @@ export default function SignupPage() {
       const data = await res.json();
 
       if (!res.ok) {
-        toast.error(data.error || 'Failed to create account');
+        toast.error(data.error || t('auth.failedToCreateAccount'));
         return;
       }
 
-      // Auto sign in after successful signup
       const result = await signIn('credentials', {
         email,
         password,
@@ -49,14 +50,14 @@ export default function SignupPage() {
       });
 
       if (result?.error) {
-        toast.error('Account created but failed to sign in');
+        toast.error(t('auth.accountCreatedSignInFailed'));
         router.push('/login');
       } else {
-        toast.success('Welcome to RevealIQ!');
+        toast.success(t('auth.welcomeToRevealIQ'));
         router.replace('/dashboard');
       }
     } catch (error) {
-      toast.error('Something went wrong');
+      toast.error(t('auth.somethingWentWrong'));
     } finally {
       setLoading(false);
     }
@@ -136,13 +137,13 @@ export default function SignupPage() {
           </div>
 
           <div className="space-y-2 mb-8">
-            <h2 className="text-2xl font-bold text-gray-900">Create your account</h2>
-            <p className="text-gray-500">Start revealing your revenue intelligence</p>
+            <h2 className="text-2xl font-bold text-gray-900">{t('auth.createAccount')}</h2>
+            <p className="text-gray-500">{t('auth.signUpSubtitle')}</p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">Full Name</label>
+              <label className="text-sm font-medium text-gray-700">{t('auth.name')}</label>
               <Input
                 type="text"
                 placeholder="John Doe"
@@ -154,7 +155,7 @@ export default function SignupPage() {
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">Email</label>
+              <label className="text-sm font-medium text-gray-700">{t('auth.email')}</label>
               <Input
                 type="email"
                 placeholder="you@company.com"
@@ -166,7 +167,7 @@ export default function SignupPage() {
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">Password</label>
+              <label className="text-sm font-medium text-gray-700">{t('auth.password')}</label>
               <Input
                 type="password"
                 placeholder="••••••••"
@@ -187,7 +188,7 @@ export default function SignupPage() {
                 <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white" />
               ) : (
                 <>
-                  Create Account
+                  {t('auth.createAccount')}
                   <ArrowRight className="w-4 h-4 ml-2" />
                 </>
               )}
@@ -196,9 +197,9 @@ export default function SignupPage() {
 
           <div className="mt-6 text-center">
             <p className="text-gray-500">
-              Already have an account?{' '}
+              {t('auth.haveAccount')}{' '}
               <Link href="/login" className="text-indigo-600 hover:text-indigo-700 font-medium">
-                Sign in
+                {t('auth.signIn')}
               </Link>
             </p>
           </div>

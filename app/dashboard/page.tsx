@@ -64,11 +64,11 @@ export default function DashboardPage() {
       });
 
       if (res.ok) {
-        toast.success('Follow-up logged!');
+        toast.success(t('followups.logFollowup') + ' ✓');
         fetchData();
       }
     } catch (error) {
-      toast.error('Failed to log follow-up');
+      toast.error(t('errors.generic'));
     }
   };
 

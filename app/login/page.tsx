@@ -8,10 +8,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Mail, Lock, TrendingUp, ArrowRight } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { useTranslation } from '@/contexts/language-context';
 
 export default function LoginPage() {
   const { data: session, status } = useSession() || {};
   const router = useRouter();
+  const { t } = useTranslation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -34,13 +36,13 @@ export default function LoginPage() {
       });
 
       if (result?.error) {
-        toast.error('Invalid email or password');
+        toast.error(t('auth.invalidCredentials'));
       } else {
-        toast.success('Welcome back!');
+        toast.success(t('auth.welcomeBackToast'));
         router.replace('/dashboard');
       }
     } catch (error) {
-      toast.error('Something went wrong');
+      toast.error(t('auth.somethingWentWrong'));
     } finally {
       setLoading(false);
     }
@@ -110,13 +112,13 @@ export default function LoginPage() {
           </div>
 
           <div className="space-y-2 mb-8">
-            <h2 className="text-2xl font-bold text-gray-900">Welcome back</h2>
-            <p className="text-gray-500">Sign in to access your revenue dashboard</p>
+            <h2 className="text-2xl font-bold text-gray-900">{t('auth.welcomeBack')}</h2>
+            <p className="text-gray-500">{t('auth.signInSubtitle')}</p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">Email</label>
+              <label className="text-sm font-medium text-gray-700">{t('auth.email')}</label>
               <Input
                 type="email"
                 placeholder="you@company.com"
@@ -129,9 +131,9 @@ export default function LoginPage() {
 
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <label className="text-sm font-medium text-gray-700">Password</label>
+                <label className="text-sm font-medium text-gray-700">{t('auth.password')}</label>
                 <Link href="/forgot-password" className="text-sm text-indigo-600 hover:text-indigo-700">
-                  Forgot password?
+                  {t('auth.forgotPassword')}
                 </Link>
               </div>
               <Input
@@ -153,7 +155,7 @@ export default function LoginPage() {
                 <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white" />
               ) : (
                 <>
-                  Sign In
+                  {t('auth.signIn')}
                   <ArrowRight className="w-4 h-4 ml-2" />
                 </>
               )}
@@ -162,9 +164,9 @@ export default function LoginPage() {
 
           <div className="mt-6 text-center">
             <p className="text-gray-500">
-              Don&apos;t have an account?{' '}
+              {t('auth.noAccount')}{' '}
               <Link href="/signup" className="text-indigo-600 hover:text-indigo-700 font-medium">
-                Create one
+                {t('auth.createOne')}
               </Link>
             </p>
           </div>

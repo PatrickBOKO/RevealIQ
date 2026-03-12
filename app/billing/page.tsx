@@ -76,15 +76,14 @@ export default function BillingPage() {
   const [discountApplied, setDiscountApplied] = useState<{ type: string; value: number; code: string } | null>(null);
   const [applyingDiscount, setApplyingDiscount] = useState(false);
 
-  const lang = (language as 'en' | 'fr' | 'es') || 'en';
 
   useEffect(() => {
     const saved = localStorage.getItem('revealiq-currency');
     if (saved && CURRENCIES[saved]) setCurrency(saved);
     fetchData();
     const status = searchParams.get('status');
-    if (status === 'success') toast.success(lang === 'fr' ? 'Paiement réussi !' : lang === 'es' ? '¡Pago exitoso!' : 'Payment submitted!');
-    else if (status === 'cancelled') toast.error(lang === 'fr' ? 'Paiement annulé.' : lang === 'es' ? 'Pago cancelado.' : 'Payment was cancelled.');
+    if (status === 'success') toast.success(t('notifications.paymentReceived'));
+    else if (status === 'cancelled') toast.error(t('errors.generic'));
   }, [searchParams]);
 
   const fetchData = async () => {
@@ -96,7 +95,7 @@ export default function BillingPage() {
       setPlans(data.plans || {});
       setIsConfigured(data.isConfigured);
     } catch {
-      toast.error(lang === 'fr' ? 'Erreur de chargement' : lang === 'es' ? 'Error de carga' : 'Failed to load billing');
+      toast.error(t('errors.generic'));
     } finally {
       setLoading(false);
     }
@@ -115,13 +114,13 @@ export default function BillingPage() {
       if (res.ok) {
         const data = await res.json();
         setDiscountApplied({ type: data.type, value: parseFloat(data.value), code: data.code });
-        toast.success(lang === 'fr' ? 'Code de réduction appliqué !' : lang === 'es' ? '¡Código de descuento aplicado!' : 'Discount code applied!');
+        toast.success(t('common.success'));
       } else {
-        toast.error(lang === 'fr' ? 'Code invalide' : lang === 'es' ? 'Código inválido' : 'Invalid discount code');
+        toast.error(t('billing.invalidDiscount'));
         setDiscountApplied(null);
       }
     } catch {
-      toast.error(lang === 'fr' ? 'Erreur de validation' : lang === 'es' ? 'Error de validación' : 'Failed to validate code');
+      toast.error(t('errors.generic'));
     } finally {
       setApplyingDiscount(false);
     }
@@ -150,8 +149,8 @@ export default function BillingPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        if (res.status === 503) { setShowTestInfo(true); toast.error(data.message || 'Payment gateway not configured'); }
-        else toast.error(data.error || 'Failed to initiate payment');
+        if (res.status === 503) { setShowTestInfo(true); toast.error(data.message || t('billing.gatewayNotConfigured')); }
+        else toast.error(data.error || t('errors.generic'));
         return;
       }
       const form = document.createElement('form');
@@ -168,20 +167,20 @@ export default function BillingPage() {
       document.body.appendChild(form);
       form.submit();
     } catch {
-      toast.error('Failed to process payment');
+      toast.error(t('errors.generic'));
     } finally {
       setProcessing(null);
     }
   };
 
   const handleCancelSubscription = async () => {
-    if (!confirm(lang === 'fr' ? 'Annuler votre abonnement ?' : lang === 'es' ? '¿Cancelar su suscripción?' : 'Cancel your subscription?')) return;
+    if (!confirm(t('common.confirmDelete'))) return;
     try {
       const res = await fetch('/api/payments/cancel', { method: 'POST', credentials: 'include' });
       const data = await res.json();
-      if (res.ok) { toast.success(data.message); fetchData(); }
-      else toast.error(data.error || 'Failed to cancel');
-    } catch { toast.error('Failed to cancel subscription'); }
+      if (res.ok) { toast.success(t('common.success')); fetchData(); }
+      else toast.error(data.error || t('errors.generic'));
+    } catch { toast.error(t('errors.generic')); }
   };
 
   const getStatusBadge = (status: string) => {
@@ -216,7 +215,7 @@ export default function BillingPage() {
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div>
                 <p className="text-indigo-100 text-sm">{t('billing.currentPlan')}</p>
-                <h3 className="text-2xl font-bold mt-1">{plans[subscription.plan]?.name || subscription.plan} Plan</h3>
+                <h3 className="text-2xl font-bold mt-1">{plans[subscription.plan]?.name || subscription.plan}</h3>
                 <p className="text-indigo-100 mt-2">
                   {formatCurrencyValue(subscription.amount, subscription.currency)} / {subscription.billingCycle === 'monthly' ? t('billing.monthly') : t('billing.yearly')}
                 </p>
@@ -239,11 +238,11 @@ export default function BillingPage() {
             <div className="flex gap-3">
               <AlertCircle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
               <div>
-                <h3 className="font-semibold text-amber-800">{lang === 'fr' ? 'Passerelle de paiement non configurée' : lang === 'es' ? 'Pasarela de pago no configurada' : 'Payment Gateway Not Configured'}</h3>
-                <p className="text-amber-700 mt-1 text-sm">{lang === 'fr' ? 'Les identifiants PayFast ne sont pas définis.' : lang === 'es' ? 'Las credenciales de PayFast no están configuradas.' : 'PayFast credentials are not set.'}</p>
+                <h3 className="font-semibold text-amber-800">{t('billing.gatewayNotConfigured')}</h3>
+                <p className="text-amber-700 mt-1 text-sm">{t('billing.gatewayNotConfiguredDesc')}</p>
                 <button onClick={() => setShowTestInfo(!showTestInfo)} className="mt-2 text-amber-700 hover:text-amber-800 text-sm font-medium flex items-center gap-1">
                   <Info className="w-4 h-4" />
-                  {showTestInfo ? (lang === 'fr' ? 'Masquer' : lang === 'es' ? 'Ocultar' : 'Hide') : (lang === 'fr' ? 'Afficher' : lang === 'es' ? 'Mostrar' : 'Show')} {lang === 'fr' ? 'les identifiants test' : lang === 'es' ? 'credenciales de prueba' : 'Test Credentials'}
+                  {showTestInfo ? t('common.collapse') : t('common.details')}
                 </button>
                 {showTestInfo && (
                   <div className="mt-3 bg-white p-4 rounded-lg border border-amber-200 text-sm">
@@ -267,7 +266,7 @@ export default function BillingPage() {
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-2">
               <Globe className="w-4 h-4 text-gray-500" />
-              <span className="text-sm font-medium text-gray-700">{lang === 'fr' ? 'Devise' : lang === 'es' ? 'Moneda' : 'Currency'}:</span>
+              <span className="text-sm font-medium text-gray-700">{t('billing.selectCurrency')}:</span>
             </div>
             <div className="flex gap-1.5">
               {Object.values(CURRENCIES).map((c) => (
@@ -296,13 +295,12 @@ export default function BillingPage() {
         <div className="bg-white rounded-xl p-4 border border-gray-200">
           <div className="flex flex-col sm:flex-row items-center gap-3">
             <Tag className="w-4 h-4 text-gray-500 flex-shrink-0" />
-            <span className="text-sm font-medium text-gray-700">{lang === 'fr' ? 'Code de réduction' : lang === 'es' ? 'Código de descuento' : 'Discount Code'}:</span>
+            <span className="text-sm font-medium text-gray-700">{t('billing.discountCode')}:</span>
             <div className="flex gap-2 flex-1 max-w-md">
               <input
                 type="text"
                 value={discountCode}
                 onChange={(e) => setDiscountCode(e.target.value.toUpperCase())}
-                placeholder={lang === 'fr' ? 'Entrez le code' : lang === 'es' ? 'Ingrese el código' : 'Enter code'}
                 className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 uppercase"
               />
               <button
@@ -310,17 +308,17 @@ export default function BillingPage() {
                 disabled={applyingDiscount || !discountCode.trim()}
                 className="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700 disabled:opacity-50 transition-colors"
               >
-                {applyingDiscount ? <Loader2 className="w-4 h-4 animate-spin" /> : (lang === 'fr' ? 'Appliquer' : lang === 'es' ? 'Aplicar' : 'Apply')}
+                {applyingDiscount ? <Loader2 className="w-4 h-4 animate-spin" /> : t('billing.applyDiscount')}
               </button>
             </div>
             {discountApplied && (
               <div className="flex items-center gap-2 text-green-600">
                 <CheckCircle className="w-4 h-4" />
                 <span className="text-sm font-medium">
-                  {discountApplied.type === 'percentage' ? `${discountApplied.value}% off` : `${formatCurrencyValue(discountApplied.value, 'USD')} off`}
+                  {discountApplied.type === 'percentage' ? `${discountApplied.value}%` : `${formatCurrencyValue(discountApplied.value, 'USD')}`}
                 </span>
                 <button onClick={() => { setDiscountApplied(null); setDiscountCode(''); }} className="text-gray-400 hover:text-gray-600 text-xs underline">
-                  {lang === 'fr' ? 'Retirer' : lang === 'es' ? 'Quitar' : 'Remove'}
+                  {t('common.remove')}
                 </button>
               </div>
             )}
@@ -340,7 +338,7 @@ export default function BillingPage() {
                 {plan.popular && (
                   <div className="absolute -top-3 left-1/2 -translate-x-1/2">
                     <span className="bg-indigo-500 text-white text-xs font-bold px-3 py-1 rounded-full whitespace-nowrap">
-                      {lang === 'fr' ? 'PLUS POPULAIRE' : lang === 'es' ? 'MÁS POPULAR' : 'MOST POPULAR'}
+                      {t('billing.mostPopular')}
                     </span>
                   </div>
                 )}
@@ -358,12 +356,12 @@ export default function BillingPage() {
                     <span className="text-lg text-gray-400 line-through mr-2">{formatCurrencyValue(convertedPrice, currency)}</span>
                   )}
                   <span className="text-4xl font-bold text-gray-900">{formatCurrencyValue(finalPrice, currency)}</span>
-                  <span className="text-gray-500">/{billingCycle === 'yearly' ? (lang === 'fr' ? 'an' : lang === 'es' ? 'año' : 'year') : (lang === 'fr' ? 'mois' : lang === 'es' ? 'mes' : 'month')}</span>
+                  <span className="text-gray-500">/{billingCycle === 'yearly' ? t('billing.perYear').replace('/', '') : t('billing.perMonth').replace('/', '')}</span>
                   {hasDiscount && (
                     <div className="mt-1">
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-700">
                         <Tag className="w-3 h-3" />
-                        {discountApplied.type === 'percentage' ? `${discountApplied.value}% off` : `${formatCurrencyValue(getPriceInCurrency(discountApplied.value, currency), currency)} off`}
+                        {discountApplied.type === 'percentage' ? `${discountApplied.value}% ${t('billing.off')}` : `${formatCurrencyValue(getPriceInCurrency(discountApplied.value, currency), currency)} ${t('billing.off')}`}
                       </span>
                     </div>
                   )}
@@ -397,17 +395,17 @@ export default function BillingPage() {
               <table className="w-full">
                 <thead className="bg-gray-50">
                   <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">{lang === 'fr' ? 'Date' : lang === 'es' ? 'Fecha' : 'Date'}</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Description</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">{lang === 'fr' ? 'Montant' : lang === 'es' ? 'Monto' : 'Amount'}</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">{lang === 'fr' ? 'Statut' : lang === 'es' ? 'Estado' : 'Status'}</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">{t('common.date')}</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">{t('common.description')}</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">{t('common.amount')}</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">{t('common.status')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200">
                   {payments.map((payment) => (
                     <tr key={payment.id} className="hover:bg-gray-50">
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{formatDate(payment.createdAt)}</td>
-                      <td className="px-6 py-4 text-sm text-gray-600">{payment.description || 'Subscription Payment'}</td>
+                      <td className="px-6 py-4 text-sm text-gray-600">{payment.description || t('billing.subscribe')}</td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{formatCurrencyValue(payment.amount, payment.currency)}</td>
                       <td className="px-6 py-4 whitespace-nowrap">{getStatusBadge(payment.status)}</td>
                     </tr>
@@ -430,9 +428,6 @@ export default function BillingPage() {
               </div>
             ))}
           </div>
-          <p className="text-xs text-gray-500 mt-4">
-            {lang === 'fr' ? 'Tous les paiements sont traités de manière sécurisée via PayFast.' : lang === 'es' ? 'Todos los pagos se procesan de forma segura a través de PayFast.' : 'All payments are processed securely through PayFast.'}
-          </p>
         </div>
       </div>
     </MainLayout>

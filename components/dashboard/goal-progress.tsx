@@ -7,13 +7,10 @@ import { formatCurrency } from '@/lib/utils';
 import { Target, Edit2, Check, X, TrendingUp, Award } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useGoals } from '@/hooks/use-realtime-data';
-
-const MONTH_NAMES = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December'
-];
+import { useTranslation } from '@/contexts/language-context';
 
 export default function GoalProgress() {
+  const { t } = useTranslation();
   const { goalData: data, isLoading: loading, mutate } = useGoals();
   const [editing, setEditing] = useState(false);
   const [goalValue, setGoalValue] = useState('');
@@ -27,7 +24,7 @@ export default function GoalProgress() {
 
   const handleSaveGoal = async () => {
     if (!goalValue || isNaN(parseFloat(goalValue))) {
-      toast.error('Please enter a valid goal amount');
+      toast.error(t('errors.validation'));
       return;
     }
 
@@ -45,14 +42,14 @@ export default function GoalProgress() {
       });
 
       if (res.ok) {
-        toast.success('Goal saved!');
+        toast.success(t('common.success'));
         setEditing(false);
         mutate();
       } else {
-        toast.error('Failed to save goal');
+        toast.error(t('errors.generic'));
       }
     } catch (error) {
-      toast.error('Failed to save goal');
+      toast.error(t('errors.generic'));
     } finally {
       setSaving(false);
     }
@@ -81,9 +78,9 @@ export default function GoalProgress() {
             <Target className="w-5 h-5 text-white" />
           </div>
           <div>
-            <h3 className="font-semibold text-gray-900">Goal Progress</h3>
+            <h3 className="font-semibold text-gray-900">{t('dashboard.goalProgress')}</h3>
             <p className="text-xs text-gray-500">
-              {MONTH_NAMES[(data?.month || 1) - 1]} {data?.year}
+              {data?.monthName || ''} {data?.year}
             </p>
           </div>
         </div>
@@ -103,7 +100,7 @@ export default function GoalProgress() {
         <div className="space-y-4">
           <div>
             <label className="text-sm font-medium text-gray-700 mb-1 block">
-              Monthly Revenue Goal
+              {t('dashboard.setMonthlyGoal')}
             </label>
             <div className="flex gap-2">
               <div className="relative flex-1">
@@ -127,21 +124,18 @@ export default function GoalProgress() {
         </div>
       ) : hasGoal ? (
         <div className="space-y-4">
-          {/* Progress bar */}
           <div>
             <div className="flex justify-between text-sm mb-2">
-              <span className="text-gray-600">Current: {formatCurrency(data?.currentRevenue || 0)}</span>
+              <span className="text-gray-600">{formatCurrency(data?.currentRevenue || 0)}</span>
               <span className="font-medium text-gray-900">
-                Goal: {formatCurrency(parseFloat(data?.goal?.targetValue || '0'))}
+                {formatCurrency(parseFloat(data?.goal?.targetValue || '0'))}
               </span>
             </div>
             <div className="h-4 bg-gray-100 rounded-full overflow-hidden relative">
-              {/* Projected bar (lighter) */}
               <div
                 className="absolute inset-y-0 left-0 bg-amber-200 transition-all duration-500"
                 style={{ width: `${Math.min(projectedProgress, 100)}%` }}
               />
-              {/* Actual progress bar */}
               <div
                 className="absolute inset-y-0 left-0 bg-gradient-to-r from-amber-500 to-orange-500 transition-all duration-500"
                 style={{ width: `${progress}%` }}
@@ -149,60 +143,53 @@ export default function GoalProgress() {
             </div>
           </div>
 
-          {/* Stats */}
           <div className="grid grid-cols-2 gap-4">
             <div className="bg-gray-50 rounded-lg p-3">
               <div className="flex items-center gap-2 text-gray-500 text-xs mb-1">
                 <Award className="w-3 h-3" />
-                Achieved
+                {progress.toFixed(1)}%
               </div>
               <p className="text-lg font-bold text-gray-900">
-                {progress.toFixed(1)}%
+                {formatCurrency(data?.currentRevenue || 0)}
               </p>
             </div>
             <div className="bg-gray-50 rounded-lg p-3">
               <div className="flex items-center gap-2 text-gray-500 text-xs mb-1">
                 <TrendingUp className="w-3 h-3" />
-                Projected
+                {projectedProgress.toFixed(1)}%
               </div>
               <p className="text-lg font-bold text-gray-900">
-                {projectedProgress.toFixed(1)}%
+                {formatCurrency(data?.totalProjected || 0)}
               </p>
             </div>
           </div>
 
-          {/* Forecast detail */}
-          <div className="text-sm text-gray-600 bg-blue-50 rounded-lg p-3 border border-blue-100">
-            <span className="font-medium text-blue-800">Forecast:</span>{' '}
-            {formatCurrency(data?.forecastRevenue || 0)} expected from pipeline
-          </div>
-
-          {/* Goal status message */}
           {progress >= 100 ? (
             <div className="flex items-center gap-2 text-green-600 bg-green-50 rounded-lg p-3 border border-green-100">
               <Award className="w-5 h-5" />
-              <span className="font-medium">Goal achieved! 🎉</span>
+              <span className="font-medium">{t('dashboard.goalAchieved')}</span>
             </div>
           ) : projectedProgress >= 100 ? (
             <div className="flex items-center gap-2 text-amber-600 bg-amber-50 rounded-lg p-3 border border-amber-100">
               <TrendingUp className="w-5 h-5" />
-              <span className="font-medium">On track to hit your goal!</span>
+              <span className="font-medium">{t('dashboard.onTrack')}</span>
             </div>
           ) : (
             <div className="text-sm text-gray-500">
-              Need {formatCurrency(
-                parseFloat(data?.goal?.targetValue || '0') - (data?.currentRevenue || 0)
-              )}{' '}
-              more to reach your goal
+              {t('dashboard.needMore', {
+                amount: formatCurrency(
+                  parseFloat(data?.goal?.targetValue || '0') - (data?.currentRevenue || 0)
+                ),
+              })}
             </div>
           )}
         </div>
       ) : (
         <div className="text-center py-6">
           <Target className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-          <p className="text-gray-500 mb-4">No goal set for this month</p>
+          <p className="text-gray-500 mb-4">{t('common.noData')}</p>
           <Button onClick={() => setEditing(true)}>
-            Set Monthly Goal
+            {t('dashboard.setMonthlyGoal')}
           </Button>
         </div>
       )}

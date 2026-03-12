@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { formatCurrency, formatDate, getStageColor, getPriorityColor, getDaysAgo } from '@/lib/utils';
+import { useTranslation } from '@/contexts/language-context';
 import {
   X,
   Building2,
@@ -40,6 +41,7 @@ interface DealDetailModalProps {
 }
 
 export default function DealDetailModal({ deal, onClose, onUpdate, onDelete }: DealDetailModalProps) {
+  const { t } = useTranslation();
   const [isEditing, setIsEditing] = useState(false);
   const [editData, setEditData] = useState<Partial<Deal>>({});
   const [activities, setActivities] = useState<Activity[]>([]);
@@ -89,15 +91,15 @@ export default function DealDetailModal({ deal, onClose, onUpdate, onDelete }: D
       });
 
       if (res.ok) {
-        toast.success('Deal updated');
+        toast.success(t('notifications.dealUpdated'));
         setIsEditing(false);
         onUpdate();
         fetchActivities();
       } else {
-        toast.error('Failed to update deal');
+        toast.error(t('errors.generic'));
       }
     } catch (error) {
-      toast.error('Something went wrong');
+      toast.error(t('errors.generic'));
     } finally {
       setSubmitting(false);
     }
@@ -110,19 +112,19 @@ export default function DealDetailModal({ deal, onClose, onUpdate, onDelete }: D
       const res = await fetch(`/api/deals/${deal.id}/log-followup`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ notes: followupNote || 'Follow-up logged' }),
+        body: JSON.stringify({ notes: followupNote || t('followups.logFollowup') }),
       });
 
       if (res.ok) {
-        toast.success('Follow-up logged!');
+        toast.success(t('followups.logFollowup') + ' ✓');
         setFollowupNote('');
         fetchActivities();
         onUpdate();
       } else {
-        toast.error('Failed to log follow-up');
+        toast.error(t('errors.generic'));
       }
     } catch (error) {
-      toast.error('Something went wrong');
+      toast.error(t('errors.generic'));
     } finally {
       setSubmitting(false);
     }
@@ -130,7 +132,7 @@ export default function DealDetailModal({ deal, onClose, onUpdate, onDelete }: D
 
   const handleDelete = async () => {
     if (!deal) return;
-    if (!confirm('Are you sure you want to delete this deal?')) return;
+    if (!confirm(t('common.confirmDelete'))) return;
     onDelete(deal.id);
     onClose();
   };
@@ -173,7 +175,7 @@ export default function DealDetailModal({ deal, onClose, onUpdate, onDelete }: D
             {needsFollowup && (
               <div className="flex items-center gap-1 text-amber-600 text-sm">
                 <AlertTriangle className="w-4 h-4" />
-                <span>Needs follow-up</span>
+                <span>{t('followups.overdue')}</span>
               </div>
             )}
           </div>
@@ -181,11 +183,11 @@ export default function DealDetailModal({ deal, onClose, onUpdate, onDelete }: D
             {isEditing ? (
               <>
                 <Button variant="outline" size="sm" onClick={() => setIsEditing(false)} disabled={submitting}>
-                  Cancel
+                  {t('common.cancel')}
                 </Button>
                 <Button size="sm" onClick={handleSave} disabled={submitting}>
                   <Save className="w-4 h-4 mr-1" />
-                  Save
+                  {t('common.save')}
                 </Button>
               </>
             ) : (
@@ -242,7 +244,7 @@ export default function DealDetailModal({ deal, onClose, onUpdate, onDelete }: D
                 <div className="bg-gray-50 rounded-lg p-4">
                   <div className="flex items-center gap-2 text-gray-500 text-sm mb-1">
                     <Target className="w-4 h-4" />
-                    <span>Probability</span>
+                    <span>{t('pipeline.probability')}</span>
                   </div>
                   {isEditing ? (
                     <Input
@@ -268,7 +270,7 @@ export default function DealDetailModal({ deal, onClose, onUpdate, onDelete }: D
                 <div className="bg-gray-50 rounded-lg p-4">
                   <div className="flex items-center gap-2 text-gray-500 text-sm mb-1">
                     <Clock className="w-4 h-4" />
-                    <span>Stage</span>
+                    <span>{t('pipeline.stage')}</span>
                   </div>
                   {isEditing ? (
                     <Select
@@ -292,7 +294,7 @@ export default function DealDetailModal({ deal, onClose, onUpdate, onDelete }: D
                 <div className="bg-gray-50 rounded-lg p-4">
                   <div className="flex items-center gap-2 text-gray-500 text-sm mb-1">
                     <AlertTriangle className="w-4 h-4" />
-                    <span>Priority</span>
+                    <span>{t('pipeline.priority')}</span>
                   </div>
                   {isEditing ? (
                     <Select
@@ -316,9 +318,9 @@ export default function DealDetailModal({ deal, onClose, onUpdate, onDelete }: D
                 <div className="bg-gray-50 rounded-lg p-4">
                   <div className="flex items-center gap-2 text-gray-500 text-sm mb-1">
                     <Calendar className="w-4 h-4" />
-                    <span>Expected Close</span>
+                    <span>{t('pipeline.expectedClose')}</span>
                   </div>
-                  <span className="font-semibold text-gray-900">{formatDate(deal.expectedClose) || 'Not set'}</span>
+                  <span className="font-semibold text-gray-900">{formatDate(deal.expectedClose) || t('common.noData')}</span>
                 </div>
               </div>
 
@@ -357,17 +359,17 @@ export default function DealDetailModal({ deal, onClose, onUpdate, onDelete }: D
 
               {/* Notes */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Notes</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{t('pipeline.notes')}</label>
                 {isEditing ? (
                   <Textarea
                     value={editData.notes || ''}
                     onChange={(e) => setEditData({ ...editData, notes: e.target.value })}
                     rows={4}
-                    placeholder="Add notes about this deal..."
+                    placeholder={t('pipeline.addNotes')}
                   />
                 ) : (
                   <p className="text-gray-600 bg-gray-50 rounded-lg p-4 min-h-[100px]">
-                    {deal.notes || 'No notes yet'}
+                    {deal.notes || t('common.noData')}
                   </p>
                 )}
               </div>
@@ -377,7 +379,7 @@ export default function DealDetailModal({ deal, onClose, onUpdate, onDelete }: D
             <div className="space-y-4">
               <h3 className="font-semibold text-gray-900 flex items-center gap-2">
                 <ActivityIcon className="w-5 h-5 text-indigo-600" />
-                Activity Timeline
+                {t('dashboard.recentActivity')}
               </h3>
 
               {/* Log Follow-up */}
@@ -386,12 +388,12 @@ export default function DealDetailModal({ deal, onClose, onUpdate, onDelete }: D
                   <Input
                     value={followupNote}
                     onChange={(e) => setFollowupNote(e.target.value)}
-                    placeholder="Add follow-up note..."
+                    placeholder={t('followups.followupNotes')}
                     className="flex-1 bg-white"
                   />
                   <Button onClick={handleLogFollowup} disabled={submitting}>
                     <Phone className="w-4 h-4 mr-1" />
-                    Log
+                    {t('followups.logFollowup')}
                   </Button>
                 </div>
               </div>
@@ -413,7 +415,7 @@ export default function DealDetailModal({ deal, onClose, onUpdate, onDelete }: D
                 ) : activities.length === 0 ? (
                   <div className="text-center text-gray-500 py-8">
                     <ActivityIcon className="w-12 h-12 mx-auto text-gray-300 mb-2" />
-                    <p>No activity yet</p>
+                    <p>{t('common.noData')}</p>
                   </div>
                 ) : (
                   activities.map((activity, index) => (
@@ -440,7 +442,7 @@ export default function DealDetailModal({ deal, onClose, onUpdate, onDelete }: D
                             <p className="text-sm text-gray-600">{activity.notes}</p>
                           )}
                           {activity.user && (
-                            <p className="text-xs text-gray-400 mt-1">by {activity.user.name}</p>
+                            <p className="text-xs text-gray-400 mt-1">{t('common.by')} {activity.user.name}</p>
                           )}
                         </div>
                       </div>

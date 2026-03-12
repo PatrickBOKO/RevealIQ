@@ -62,6 +62,11 @@ export async function GET() {
       0
     );
 
+    const monthNames = [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'
+    ];
+
     return NextResponse.json({
       goal: goal ? { ...goal, targetValue: goal.targetValue.toString() } : null,
       currentRevenue,
@@ -69,6 +74,7 @@ export async function GET() {
       totalProjected: currentRevenue + forecastRevenue,
       progress: goal ? (currentRevenue / Number(goal.targetValue)) * 100 : 0,
       month: currentMonth,
+      monthName: monthNames[currentMonth - 1],
       year: currentYear,
     });
   } catch (error) {

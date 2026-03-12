@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Bell, AlertTriangle, Clock, Activity, Calendar } from 'lucide-react';
 import { formatDate } from '@/lib/utils';
 import { useNotifications } from '@/hooks/use-realtime-data';
+import { useTranslation } from '@/contexts/language-context';
 
 interface Notification {
   id: string;
@@ -18,6 +19,7 @@ interface Notification {
 
 export default function NotificationBell() {
   const router = useRouter();
+  const { t } = useTranslation();
   const { notifications, unreadCount, isLoading, mutate } = useNotifications();
   const [isOpen, setIsOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
@@ -68,6 +70,19 @@ export default function NotificationBell() {
     }
   };
 
+  const getTranslatedTitle = (notification: Notification) => {
+    switch (notification.type) {
+      case 'followup':
+        return t('notifications.followupNeeded');
+      case 'closing':
+        return t('notifications.dealClosingSoon');
+      case 'activity':
+        return t('notifications.activityLogged');
+      default:
+        return notification.title;
+    }
+  };
+
   return (
     <div ref={wrapperRef} className="relative">
       <button
@@ -83,13 +98,13 @@ export default function NotificationBell() {
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 top-full mt-2 w-96 bg-white rounded-lg shadow-xl border border-gray-200 z-50">
+        <div className="absolute right-0 top-full mt-2 w-80 sm:w-96 bg-white rounded-lg shadow-xl border border-gray-200 z-50">
           <div className="p-4 border-b border-gray-100">
             <div className="flex items-center justify-between">
-              <h3 className="font-semibold text-gray-900">Notifications</h3>
+              <h3 className="font-semibold text-gray-900">{t('notifications.title')}</h3>
               {unreadCount > 0 && (
                 <span className="text-xs bg-red-100 text-red-600 px-2 py-1 rounded-full">
-                  {unreadCount} action{unreadCount !== 1 ? 's' : ''} needed
+                  {t('notifications.actionsNeeded', { count: unreadCount })}
                 </span>
               )}
             </div>
@@ -110,7 +125,7 @@ export default function NotificationBell() {
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-medium text-gray-900">
-                          {notification.title}
+                          {getTranslatedTitle(notification)}
                         </p>
                         <p className="text-sm text-gray-600 truncate">
                           {notification.message}
@@ -129,8 +144,8 @@ export default function NotificationBell() {
             ) : (
               <div className="p-8 text-center">
                 <Bell className="w-10 h-10 text-gray-300 mx-auto mb-3" />
-                <p className="text-gray-500">No notifications</p>
-                <p className="text-sm text-gray-400">You're all caught up!</p>
+                <p className="text-gray-500">{t('notifications.noNotifications')}</p>
+                <p className="text-sm text-gray-400">{t('notifications.allCaughtUp')}</p>
               </div>
             )}
           </div>
@@ -144,7 +159,7 @@ export default function NotificationBell() {
                 }}
                 className="w-full text-center text-sm text-indigo-600 hover:text-indigo-800 font-medium"
               >
-                View all follow-ups
+                {t('common.viewAll')} {t('nav.followups').toLowerCase()}
               </button>
             </div>
           )}

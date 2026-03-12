@@ -143,7 +143,7 @@ export default function ImportPage() {
     link.download = `revealiq-${importType}-template.csv`;
     link.click();
     URL.revokeObjectURL(url);
-    toast.success(lang === 'fr' ? 'Modèle téléchargé' : lang === 'es' ? 'Plantilla descargada' : 'Template downloaded');
+    toast.success(t('importPage.templateDownloaded'));
   };
 
   const parseCSV = (text: string) => {
@@ -164,7 +164,7 @@ export default function ImportPage() {
     const uploadedFile = e.target.files?.[0];
     if (!uploadedFile) return;
     if (!uploadedFile.name.endsWith('.csv')) {
-      toast.error(lang === 'fr' ? 'Veuillez télécharger un fichier CSV' : lang === 'es' ? 'Por favor suba un archivo CSV' : 'Please upload a CSV file');
+      toast.error(t('importPage.csvRequired'));
       return;
     }
     setFile(uploadedFile);
@@ -197,12 +197,12 @@ export default function ImportPage() {
         const r = await res.json();
         setResult(r);
         setStep(3);
-        if (r.success > 0) toast.success(`${lang === 'fr' ? 'Importé' : lang === 'es' ? 'Importado' : 'Imported'} ${r.success} ${lang === 'fr' ? 'enregistrements' : lang === 'es' ? 'registros' : 'records'}`);
+        if (r.success > 0) toast.success(t('importPage.recordsImported', { count: r.success }));
       } else {
-        toast.error(lang === 'fr' ? 'L\'importation a échoué' : lang === 'es' ? 'La importación falló' : 'Import failed');
+        toast.error(t('importPage.importFailed'));
       }
     } catch {
-      toast.error(lang === 'fr' ? 'Quelque chose s\'est mal passé' : lang === 'es' ? 'Algo salió mal' : 'Something went wrong');
+      toast.error(t('errors.generic'));
     } finally {
       setImporting(false);
     }
@@ -218,27 +218,24 @@ export default function ImportPage() {
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
-  const stepLabels = {
-    en: ['Upload', 'Map Fields', 'Complete'],
-    fr: ['Télécharger', 'Mapper', 'Terminé'],
-    es: ['Subir', 'Mapear', 'Completado'],
-  };
-
   return (
     <MainLayout title={t('importPage.title')} subtitle={t('importPage.subtitle')}>
       <div className="max-w-4xl mx-auto space-y-6">
         <div className="flex items-center justify-center gap-2 sm:gap-4">
-          {[1, 2, 3].map((s) => (
+          {[1, 2, 3].map((s) => {
+            const labels = [t('importPage.upload'), t('importPage.mapFields'), t('importPage.complete')];
+            return (
             <div key={s} className="flex items-center">
               <div className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-xs sm:text-sm font-medium transition-colors ${step >= s ? 'bg-indigo-600 text-white' : 'bg-gray-200 text-gray-500'}`}>
                 {step > s ? <CheckCircle className="w-4 h-4" /> : s}
               </div>
               <span className="ml-1.5 sm:ml-2 text-xs sm:text-sm text-gray-600 hidden sm:inline">
-                {stepLabels[lang][s - 1]}
+                {labels[s - 1]}
               </span>
               {s < 3 && <ArrowRight className="w-3 h-3 sm:w-4 sm:h-4 mx-2 sm:mx-4 text-gray-400" />}
             </div>
-          ))}
+            );
+          })}
         </div>
 
         {step === 1 && (
@@ -258,7 +255,7 @@ export default function ImportPage() {
                           <TypeIcon className="w-5 h-5" />
                         </div>
                         <p className="font-semibold text-gray-900">{type.label}</p>
-                        <p className="text-xs text-gray-500 mt-0.5">{type.fields.length} {lang === 'fr' ? 'champs' : lang === 'es' ? 'campos' : 'fields'}</p>
+                        <p className="text-xs text-gray-500 mt-0.5">{type.fields.length} {t('importPage.fields')}</p>
                       </button>
                     );
                   })}
@@ -267,11 +264,11 @@ export default function ImportPage() {
                 <div className="flex flex-col sm:flex-row gap-3">
                   <Button onClick={downloadTemplate} variant="outline" className="flex items-center gap-2">
                     <Download className="w-4 h-4" />
-                    {lang === 'fr' ? 'Télécharger le Modèle CSV' : lang === 'es' ? 'Descargar Plantilla CSV' : 'Download CSV Template'}
+                    {t('importPage.downloadTemplate')}
                   </Button>
                   <Button onClick={() => setShowGuide(!showGuide)} variant="ghost" className="flex items-center gap-2 text-gray-600">
                     <HelpCircle className="w-4 h-4" />
-                    {lang === 'fr' ? 'Guide Rapide' : lang === 'es' ? 'Guía Rápida' : 'Quick Guide'}
+                    {t('importPage.quickGuide')}
                     {showGuide ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
                   </Button>
                 </div>
@@ -282,7 +279,7 @@ export default function ImportPage() {
                       <Info className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" />
                       <div>
                         <h4 className="font-semibold text-blue-900 mb-2">
-                          {lang === 'fr' ? `Guide d'importation — ${currentType.label}` : lang === 'es' ? `Guía de importación — ${currentType.label}` : `Import Guide — ${currentType.label}`}
+                          {t('importPage.importGuide')} — {currentType.label}
                         </h4>
                         <ol className="space-y-1.5">
                           {currentType.guide[lang].map((tip, i) => (
@@ -306,16 +303,16 @@ export default function ImportPage() {
                     <Upload className="w-8 h-8 text-gray-400 group-hover:text-indigo-500 transition-colors" />
                   </div>
                   <p className="text-lg font-semibold text-gray-900">
-                    {lang === 'fr' ? 'Déposez votre fichier CSV ici' : lang === 'es' ? 'Suelte su archivo CSV aquí' : 'Drop your CSV file here'}
+                    {t('importPage.dropFileHere')}
                   </p>
                   <p className="text-sm text-gray-500 mt-1">
-                    {lang === 'fr' ? 'ou cliquez pour parcourir' : lang === 'es' ? 'o haga clic para buscar' : 'or click to browse'}
+                    {t('importPage.clickToBrowse')}
                   </p>
                 </div>
 
                 <div className="bg-gray-50 rounded-lg p-4">
                   <h4 className="font-medium text-gray-900 mb-2 text-sm">
-                    {lang === 'fr' ? `Colonnes attendues pour ${currentType.label} :` : lang === 'es' ? `Columnas esperadas para ${currentType.label}:` : `Expected columns for ${currentType.label}:`}
+                    {t('importPage.expectedColumns')} {currentType.label}:
                   </h4>
                   <div className="flex flex-wrap gap-2">
                     {currentType.fields.map((field) => (
@@ -336,15 +333,15 @@ export default function ImportPage() {
               <div className="flex items-center justify-between flex-wrap gap-3">
                 <div>
                   <h3 className="text-lg font-semibold text-gray-900">
-                    {lang === 'fr' ? 'Mapper vos colonnes' : lang === 'es' ? 'Mapear sus columnas' : 'Map Your Columns'}
+                    {t('importPage.mapYourColumns')}
                   </h3>
                   <p className="text-sm text-gray-500 mt-1">
                     <FileSpreadsheet className="w-4 h-4 inline mr-1" />
-                    {file?.name} — {data.length} {lang === 'fr' ? 'lignes trouvées' : lang === 'es' ? 'filas encontradas' : 'rows found'}
+                    {file?.name} — {t('importPage.rowsFound', { count: data.length })}
                   </p>
                 </div>
                 <Button variant="outline" size="sm" onClick={resetImport}>
-                  {lang === 'fr' ? 'Recommencer' : lang === 'es' ? 'Reiniciar' : 'Start Over'}
+                  {t('importPage.startOver')}
                 </Button>
               </div>
 
@@ -358,10 +355,10 @@ export default function ImportPage() {
                     <div className="flex-1">
                       <Select value={mapping[field] || '__skip__'} onValueChange={(v) => setMapping({ ...mapping, [field]: v === '__skip__' ? '' : v })}>
                         <SelectTrigger className="h-9">
-                          <SelectValue placeholder={lang === 'fr' ? 'Sélectionner' : lang === 'es' ? 'Seleccionar' : 'Select column'} />
+                          <SelectValue placeholder={t('importPage.selectColumn')} />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="__skip__">-- {lang === 'fr' ? 'Ignorer' : lang === 'es' ? 'Omitir' : 'Skip'} --</SelectItem>
+                          <SelectItem value="__skip__">-- {t('importPage.skip')} --</SelectItem>
                           {headers.map((h) => (
                             <SelectItem key={h} value={h}>{h}</SelectItem>
                           ))}
@@ -374,7 +371,7 @@ export default function ImportPage() {
 
               <div className="bg-gray-50 rounded-lg p-4">
                 <h4 className="font-medium text-gray-900 mb-2 text-sm">
-                  {lang === 'fr' ? 'Aperçu (3 premières lignes)' : lang === 'es' ? 'Vista previa (primeras 3 filas)' : 'Preview (first 3 rows)'}
+                  {t('importPage.preview')}
                 </h4>
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
@@ -398,8 +395,8 @@ export default function ImportPage() {
                 </Button>
                 <Button onClick={handleImport} disabled={importing} className="bg-indigo-600 hover:bg-indigo-700">
                   {importing
-                    ? (lang === 'fr' ? 'Importation...' : lang === 'es' ? 'Importando...' : 'Importing...')
-                    : `${lang === 'fr' ? 'Importer' : lang === 'es' ? 'Importar' : 'Import'} ${data.length} ${lang === 'fr' ? 'enregistrements' : lang === 'es' ? 'registros' : 'records'}`}
+                    ? t('importPage.importing')
+                    : t('importPage.importRecords', { count: data.length })}
                 </Button>
               </div>
             </div>
@@ -412,16 +409,16 @@ export default function ImportPage() {
               <CheckCircle className="w-8 h-8 text-green-600" />
             </div>
             <h3 className="text-xl font-semibold text-gray-900 mb-2">
-              {lang === 'fr' ? 'Importation Terminée' : lang === 'es' ? 'Importación Completada' : 'Import Complete'}
+              {t('importPage.importComplete')}
             </h3>
             <div className="flex justify-center gap-8 my-6">
               <div className="text-center">
                 <p className="text-3xl font-bold text-green-600">{result.success}</p>
-                <p className="text-sm text-gray-500">{lang === 'fr' ? 'Réussis' : lang === 'es' ? 'Exitosos' : 'Successful'}</p>
+                <p className="text-sm text-gray-500">{t('importPage.successful')}</p>
               </div>
               <div className="text-center">
                 <p className="text-3xl font-bold text-red-600">{result.errors}</p>
-                <p className="text-sm text-gray-500">{lang === 'fr' ? 'Erreurs' : lang === 'es' ? 'Errores' : 'Errors'}</p>
+                <p className="text-sm text-gray-500">{t('importPage.errors')}</p>
               </div>
             </div>
 
@@ -429,7 +426,7 @@ export default function ImportPage() {
               <div className="mt-4 text-left bg-red-50 rounded-lg p-4 max-h-40 overflow-y-auto border border-red-100">
                 <div className="flex items-center gap-2 text-red-700 mb-2">
                   <AlertCircle className="w-4 h-4" />
-                  <span className="font-medium">{lang === 'fr' ? 'Erreurs :' : lang === 'es' ? 'Errores:' : 'Errors:'}</span>
+                  <span className="font-medium">{t('importPage.errors')}:</span>
                 </div>
                 <ul className="text-sm text-red-600 list-disc list-inside">
                   {result.errorMessages.slice(0, 10).map((msg, i) => (<li key={i}>{msg}</li>))}
@@ -438,7 +435,7 @@ export default function ImportPage() {
             )}
 
             <Button onClick={resetImport} className="mt-6 bg-indigo-600 hover:bg-indigo-700">
-              {lang === 'fr' ? 'Importer Plus de Données' : lang === 'es' ? 'Importar Más Datos' : 'Import More Data'}
+              {t('importPage.importMoreData')}
             </Button>
           </div>
         )}

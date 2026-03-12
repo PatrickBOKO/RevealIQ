@@ -6,7 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Deal } from '@/types';
 import { formatCurrency, getStageColor } from '@/lib/utils';
 import { useTranslation } from '@/contexts/language-context';
-import { Clock, Phone, Building2, AlertTriangle, CheckCircle, Calendar } from 'lucide-react';
+import { getWhatsAppLink } from '@/lib/whatsapp';
+import { Clock, Phone, Building2, AlertTriangle, CheckCircle, Calendar, MessageCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 export default function FollowupsPage() {
@@ -39,11 +40,11 @@ export default function FollowupsPage() {
       });
 
       if (res.ok) {
-        toast.success('Follow-up logged!');
+        toast.success(t('followups.logFollowup') + ' ✓');
         fetchFollowups();
       }
     } catch (error) {
-      toast.error('Failed to log follow-up');
+      toast.error(t('errors.generic'));
     }
   };
 
@@ -63,7 +64,6 @@ export default function FollowupsPage() {
   return (
     <MainLayout title={t('followups.title')} subtitle={t('followups.subtitle')}>
       <div className="space-y-6">
-        {/* Filter tabs */}
         <div className="flex flex-wrap gap-2">
           {tabs.map((tab) => (
             <Button
@@ -79,15 +79,14 @@ export default function FollowupsPage() {
           ))}
         </div>
 
-        {/* Follow-up list */}
         <div className="bg-white rounded-xl shadow-sm">
           {loading ? (
             <div className="p-8 text-center text-gray-500">{t('common.loading')}</div>
           ) : followups.length === 0 ? (
             <div className="p-12 text-center">
               <CheckCircle className="w-12 h-12 text-green-500 mx-auto mb-4" />
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">All caught up!</h3>
-              <p className="text-gray-500">No follow-ups needed right now.</p>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">{t('followups.allCaughtUp')}</h3>
+              <p className="text-gray-500">{t('followups.noFollowups')}</p>
             </div>
           ) : (
             <div className="divide-y divide-gray-100">
@@ -113,22 +112,45 @@ export default function FollowupsPage() {
                       <div className="flex items-center justify-between mt-2 sm:hidden">
                         <div>
                           <p className="font-semibold text-gray-900 text-sm">{formatCurrency(deal.value)}</p>
-                          <p className="text-xs text-gray-500">{deal.probability}% prob.</p>
+                          <p className="text-xs text-gray-500">{deal.probability}%</p>
                         </div>
-                        <Button onClick={() => handleLogFollowup(deal.id)} size="sm" className="flex items-center gap-1.5">
-                          <Phone className="w-3.5 h-3.5" />
-                          Log
-                        </Button>
+                        <div className="flex items-center gap-1.5">
+                          {deal.contact?.whatsapp && (
+                            <a
+                              href={getWhatsAppLink(deal.contact.whatsapp)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-green-50 text-green-700 rounded-lg text-xs font-medium hover:bg-green-100 transition-colors"
+                            >
+                              <MessageCircle className="w-3.5 h-3.5" />
+                            </a>
+                          )}
+                          <Button onClick={() => handleLogFollowup(deal.id)} size="sm" className="flex items-center gap-1.5">
+                            <Phone className="w-3.5 h-3.5" />
+                            {t('followups.logFollowup')}
+                          </Button>
+                        </div>
                       </div>
                     </div>
                     <div className="hidden sm:flex items-center gap-4 flex-shrink-0">
                       <div className="text-right">
                         <p className="font-semibold text-gray-900">{formatCurrency(deal.value)}</p>
-                        <p className="text-sm text-gray-500">{deal.probability}% probability</p>
+                        <p className="text-sm text-gray-500">{deal.probability}% {t('pipeline.probability').toLowerCase()}</p>
                       </div>
+                      {deal.contact?.whatsapp && (
+                        <a
+                          href={getWhatsAppLink(deal.contact.whatsapp)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 px-3 py-2 bg-green-50 text-green-700 rounded-lg text-sm font-medium hover:bg-green-100 transition-colors"
+                        >
+                          <MessageCircle className="w-4 h-4" />
+                          WhatsApp
+                        </a>
+                      )}
                       <Button onClick={() => handleLogFollowup(deal.id)} className="flex items-center gap-2">
                         <Phone className="w-4 h-4" />
-                        Log Follow-up
+                        {t('followups.logFollowup')}
                       </Button>
                     </div>
                   </div>

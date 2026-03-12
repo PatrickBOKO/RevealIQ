@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Deal } from '@/types';
 import { formatCurrency, getStageColor, getPriorityColor, getDaysAgo } from '@/lib/utils';
+import { useTranslation } from '@/contexts/language-context';
 import { Building2, User, Calendar, AlertTriangle, GripVertical } from 'lucide-react';
 import toast from 'react-hot-toast';
 
@@ -25,6 +26,7 @@ interface KanbanBoardProps {
 }
 
 export default function KanbanBoard({ deals, onStageChange, onDealClick, loading }: KanbanBoardProps) {
+  const { t } = useTranslation();
   const [draggedDeal, setDraggedDeal] = useState<Deal | null>(null);
   const [dragOverStage, setDragOverStage] = useState<string | null>(null);
 
@@ -68,7 +70,7 @@ export default function KanbanBoard({ deals, onStageChange, onDealClick, loading
     try {
       await onStageChange(draggedDeal.id, newStage);
     } catch (error) {
-      toast.error('Failed to update stage');
+      toast.error(t('errors.generic'));
     }
   };
 
@@ -175,7 +177,7 @@ export default function KanbanBoard({ deals, onStageChange, onDealClick, loading
                         <div className="flex items-center justify-between mt-2 pt-2 border-t border-gray-100">
                           <div className="flex items-center gap-1 text-xs text-gray-400">
                             <Calendar className="w-3 h-3" />
-                            <span>{daysAgo}d ago</span>
+                            <span>{t('time.daysAgo', { count: daysAgo })}</span>
                           </div>
                           <div className="flex items-center gap-1">
                             <div className="w-10 h-1.5 bg-gray-200 rounded-full overflow-hidden">
@@ -197,7 +199,7 @@ export default function KanbanBoard({ deals, onStageChange, onDealClick, loading
                 <div className={`border-2 border-dashed rounded-lg p-4 text-center text-sm text-gray-400 ${
                   isDragOver ? 'border-indigo-400 bg-indigo-50' : 'border-gray-200'
                 }`}>
-                  {isDragOver ? 'Drop here' : 'No deals'}
+                  {isDragOver ? '⬇' : t('common.noData')}
                 </div>
               )}
             </div>

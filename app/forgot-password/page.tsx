@@ -7,8 +7,10 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { TrendingUp, Mail, ArrowLeft, CheckCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { useTranslation } from '@/contexts/language-context';
 
 export default function ForgotPasswordPage() {
+  const { t } = useTranslation();
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
@@ -17,7 +19,7 @@ export default function ForgotPasswordPage() {
     e.preventDefault();
 
     if (!email) {
-      toast.error('Please enter your email address');
+      toast.error(t('auth.enterEmailAddress'));
       return;
     }
 
@@ -32,11 +34,9 @@ export default function ForgotPasswordPage() {
       if (res.ok) {
         setSent(true);
       } else {
-        // Still show success to prevent email enumeration
         setSent(true);
       }
     } catch (error) {
-      // Still show success to prevent email enumeration
       setSent(true);
     } finally {
       setLoading(false);
@@ -51,12 +51,12 @@ export default function ForgotPasswordPage() {
             <div className="w-16 h-16 mx-auto bg-green-100 rounded-full flex items-center justify-center mb-6">
               <CheckCircle className="w-8 h-8 text-green-600" />
             </div>
-            <h1 className="text-2xl font-bold text-gray-900 mb-2">Check your email</h1>
+            <h1 className="text-2xl font-bold text-gray-900 mb-2">{t('auth.checkYourEmail')}</h1>
             <p className="text-gray-600 mb-6">
-              If an account exists for <strong>{email}</strong>, we've sent a password reset link to your inbox.
+              {t('auth.emailSentMessage')}
             </p>
             <p className="text-sm text-gray-500 mb-6">
-              Didn't receive the email? Check your spam folder or try again.
+              {t('auth.checkSpam')}
             </p>
             <div className="space-y-3">
               <Button
@@ -64,12 +64,12 @@ export default function ForgotPasswordPage() {
                 variant="outline"
                 className="w-full"
               >
-                Try another email
+                {t('auth.tryAnotherEmail')}
               </Button>
               <Link href="/login">
                 <Button className="w-full">
                   <ArrowLeft className="w-4 h-4 mr-2" />
-                  Back to Sign In
+                  {t('auth.backToSignIn')}
                 </Button>
               </Link>
             </div>
@@ -92,15 +92,15 @@ export default function ForgotPasswordPage() {
           </div>
 
           <div className="text-center mb-8">
-            <h1 className="text-2xl font-bold text-gray-900">Forgot your password?</h1>
+            <h1 className="text-2xl font-bold text-gray-900">{t('auth.forgotYourPassword')}</h1>
             <p className="text-gray-600 mt-2">
-              Enter your email address and we'll send you a link to reset your password.
+              {t('auth.forgotPasswordSubtitle')}
             </p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <Label htmlFor="email">Email Address</Label>
+              <Label htmlFor="email">{t('auth.emailAddress')}</Label>
               <div className="relative mt-1">
                 <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
                 <Input
@@ -116,7 +116,7 @@ export default function ForgotPasswordPage() {
             </div>
 
             <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? 'Sending...' : 'Send Reset Link'}
+              {loading ? t('auth.sending') : t('auth.sendResetLink')}
             </Button>
           </form>
 
@@ -126,7 +126,7 @@ export default function ForgotPasswordPage() {
               className="text-sm text-primary hover:underline inline-flex items-center gap-1"
             >
               <ArrowLeft className="w-4 h-4" />
-              Back to Sign In
+              {t('auth.backToSignIn')}
             </Link>
           </div>
         </div>

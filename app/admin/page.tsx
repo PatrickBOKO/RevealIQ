@@ -78,7 +78,6 @@ export default function AdminPage() {
   const [newDiscount, setNewDiscount] = useState({ code: '', description: '', type: 'percentage', value: '', maxUses: '', validUntil: '' });
   const [saving, setSaving] = useState(false);
 
-  const lang = (language as 'en' | 'fr' | 'es') || 'en';
   const userRole = (session?.user as any)?.role;
 
   useEffect(() => {
@@ -101,7 +100,7 @@ export default function AdminPage() {
       if (usersRes.ok) setUsers(await usersRes.json());
       if (discountsRes.ok) setDiscounts(await discountsRes.json());
     } catch {
-      toast.error('Failed to load admin data');
+      toast.error(t('errors.generic'));
     } finally {
       setLoading(false);
     }
@@ -115,29 +114,29 @@ export default function AdminPage() {
         body: JSON.stringify({ userId, role }),
       });
       if (res.ok) {
-        toast.success('Role updated');
+        toast.success(t('common.success'));
         setUsers((prev) => prev.map((u) => (u.id === userId ? { ...u, role } : u)));
-      } else toast.error('Failed to update role');
-    } catch { toast.error('Error updating role'); }
+      } else toast.error(t('errors.generic'));
+    } catch { toast.error(t('errors.generic')); }
   };
 
   const deleteUser = async (userId: string, name: string) => {
-    if (!confirm(`Delete user "${name}"? This cannot be undone.`)) return;
+    if (!confirm(t('common.confirmDelete'))) return;
     try {
       const res = await fetch(`/api/admin/users?userId=${userId}`, { method: 'DELETE' });
       if (res.ok) {
-        toast.success('User deleted');
+        toast.success(t('common.success'));
         setUsers((prev) => prev.filter((u) => u.id !== userId));
       } else {
         const data = await res.json();
-        toast.error(data.error || 'Failed to delete');
+        toast.error(data.error || t('errors.generic'));
       }
-    } catch { toast.error('Error deleting user'); }
+    } catch { toast.error(t('errors.generic')); }
   };
 
   const createDiscount = async () => {
     if (!newDiscount.code || !newDiscount.value) {
-      toast.error('Code and value are required');
+      toast.error(t('errors.validation'));
       return;
     }
     setSaving(true);
@@ -152,29 +151,29 @@ export default function AdminPage() {
         setDiscounts((prev) => [{ ...d, usageCount: 0 }, ...prev]);
         setShowCreateDiscount(false);
         setNewDiscount({ code: '', description: '', type: 'percentage', value: '', maxUses: '', validUntil: '' });
-        toast.success('Discount created');
+        toast.success(t('common.success'));
       } else {
         const data = await res.json();
-        toast.error(data.error || 'Failed to create');
+        toast.error(data.error || t('errors.generic'));
       }
-    } catch { toast.error('Error creating discount'); }
+    } catch { toast.error(t('errors.generic')); }
     finally { setSaving(false); }
   };
 
   const deleteDiscount = async (id: string) => {
-    if (!confirm('Delete this discount code?')) return;
+    if (!confirm(t('common.confirmDelete'))) return;
     try {
       const res = await fetch(`/api/admin/discounts?id=${id}`, { method: 'DELETE' });
       if (res.ok) {
         setDiscounts((prev) => prev.filter((d) => d.id !== id));
-        toast.success('Discount deleted');
+        toast.success(t('common.success'));
       }
-    } catch { toast.error('Error deleting discount'); }
+    } catch { toast.error(t('errors.generic')); }
   };
 
   const copyCode = (code: string) => {
     navigator.clipboard.writeText(code);
-    toast.success('Copied to clipboard');
+    toast.success(t('common.copied'));
   };
 
   const filteredUsers = users.filter((u) =>
@@ -192,20 +191,20 @@ export default function AdminPage() {
 
   if (loading) {
     return (
-      <MainLayout title={lang === 'fr' ? 'Administration' : lang === 'es' ? 'Administración' : 'Admin Portal'} subtitle={lang === 'fr' ? 'Gérer la plateforme' : lang === 'es' ? 'Gestionar la plataforma' : 'Manage your platform'}>
+      <MainLayout title={t('admin.title')} subtitle={t('admin.subtitle')}>
         <div className="flex items-center justify-center h-64"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>
       </MainLayout>
     );
   }
 
   return (
-    <MainLayout title={lang === 'fr' ? 'Administration' : lang === 'es' ? 'Administración' : 'Admin Portal'} subtitle={lang === 'fr' ? 'Gérer utilisateurs, équipes et réductions' : lang === 'es' ? 'Gestionar usuarios, equipos y descuentos' : 'Manage users, teams & discounts'}>
+    <MainLayout title={t('admin.title')} subtitle={t('admin.subtitle')}>
       <div className="space-y-6">
         <div className="flex gap-2 border-b border-gray-200 overflow-x-auto">
           {([
-            { id: 'stats' as const, icon: BarChart3, label: lang === 'fr' ? 'Statistiques' : lang === 'es' ? 'Estadísticas' : 'Statistics' },
-            { id: 'users' as const, icon: Users, label: lang === 'fr' ? 'Utilisateurs' : lang === 'es' ? 'Usuarios' : 'Users' },
-            { id: 'discounts' as const, icon: Tag, label: lang === 'fr' ? 'Réductions' : lang === 'es' ? 'Descuentos' : 'Discounts' },
+            { id: 'stats' as const, icon: BarChart3, label: t('admin.analytics') },
+            { id: 'users' as const, icon: Users, label: t('admin.users') },
+            { id: 'discounts' as const, icon: Tag, label: t('admin.discounts') },
           ]).map((tab) => (
             <button
               key={tab.id}
@@ -222,12 +221,12 @@ export default function AdminPage() {
           <div className="space-y-6">
             <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
               {[
-                { label: lang === 'fr' ? 'Utilisateurs' : lang === 'es' ? 'Usuarios' : 'Users', value: stats.totalUsers, icon: Users, color: 'bg-blue-50 text-blue-600' },
-                { label: lang === 'fr' ? 'Contacts' : 'Contacts', value: stats.totalContacts, icon: Users, color: 'bg-green-50 text-green-600' },
-                { label: lang === 'fr' ? 'Organisations' : lang === 'es' ? 'Organizaciones' : 'Organizations', value: stats.totalOrganizations, icon: Building2, color: 'bg-orange-50 text-orange-600' },
-                { label: 'Deals', value: stats.totalDeals, icon: Briefcase, color: 'bg-purple-50 text-purple-600' },
-                { label: lang === 'fr' ? 'Abonnements actifs' : lang === 'es' ? 'Suscripciones activas' : 'Active Subscriptions', value: stats.activeSubscriptions, icon: CreditCard, color: 'bg-pink-50 text-pink-600' },
-                { label: lang === 'fr' ? 'Revenu total' : lang === 'es' ? 'Ingresos totales' : 'Total Revenue', value: `$${parseFloat(stats.totalRevenue || '0').toLocaleString()}`, icon: BarChart3, color: 'bg-emerald-50 text-emerald-600' },
+                { label: t('admin.users'), value: stats.totalUsers, icon: Users, color: 'bg-blue-50 text-blue-600' },
+                { label: t('nav.contacts'), value: stats.totalContacts, icon: Users, color: 'bg-green-50 text-green-600' },
+                { label: t('nav.organizations'), value: stats.totalOrganizations, icon: Building2, color: 'bg-orange-50 text-orange-600' },
+                { label: t('admin.totalDeals'), value: stats.totalDeals, icon: Briefcase, color: 'bg-purple-50 text-purple-600' },
+                { label: t('admin.activeSubscriptions'), value: stats.activeSubscriptions, icon: CreditCard, color: 'bg-pink-50 text-pink-600' },
+                { label: t('admin.totalRevenue'), value: `$${parseFloat(stats.totalRevenue || '0').toLocaleString()}`, icon: BarChart3, color: 'bg-emerald-50 text-emerald-600' },
               ].map((stat) => (
                 <div key={stat.label} className="bg-white rounded-xl p-5 border border-gray-200">
                   <div className="flex items-center gap-3">
@@ -245,7 +244,7 @@ export default function AdminPage() {
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <div className="bg-white rounded-xl border border-gray-200 p-5">
-                <h3 className="font-semibold text-gray-900 mb-4">{lang === 'fr' ? 'Utilisateurs récents' : lang === 'es' ? 'Usuarios recientes' : 'Recent Users'}</h3>
+                <h3 className="font-semibold text-gray-900 mb-4">{t('admin.recentSignups')}</h3>
                 <div className="space-y-3">
                   {stats.recentUsers.map((u) => (
                     <div key={u.id} className="flex items-center justify-between">
@@ -263,7 +262,7 @@ export default function AdminPage() {
               </div>
 
               <div className="bg-white rounded-xl border border-gray-200 p-5">
-                <h3 className="font-semibold text-gray-900 mb-4">{lang === 'fr' ? 'Répartition par rôle' : lang === 'es' ? 'Distribución por rol' : 'Users by Role'}</h3>
+                <h3 className="font-semibold text-gray-900 mb-4">{t('admin.userGrowth')}</h3>
                 <div className="space-y-3">
                   {stats.usersByRole.map((r) => (
                     <div key={r.role} className="flex items-center justify-between">
@@ -288,10 +287,10 @@ export default function AdminPage() {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={lang === 'fr' ? 'Rechercher des utilisateurs...' : lang === 'es' ? 'Buscar usuarios...' : 'Search users...'}
+                placeholder={t('admin.searchUsers')}
                 className="flex-1 text-sm outline-none bg-transparent"
               />
-              <span className="text-xs text-gray-400">{filteredUsers.length} {lang === 'fr' ? 'résultats' : lang === 'es' ? 'resultados' : 'results'}</span>
+              <span className="text-xs text-gray-400">{filteredUsers.length} {t('common.results')}</span>
             </div>
 
             <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
@@ -299,11 +298,11 @@ export default function AdminPage() {
                 <table className="w-full">
                   <thead className="bg-gray-50">
                     <tr>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">{lang === 'fr' ? 'Utilisateur' : lang === 'es' ? 'Usuario' : 'User'}</th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">{lang === 'fr' ? 'Rôle' : lang === 'es' ? 'Rol' : 'Role'}</th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase hidden md:table-cell">Deals</th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase hidden md:table-cell">Contacts</th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase hidden lg:table-cell">{lang === 'fr' ? 'Inscrit le' : lang === 'es' ? 'Registrado' : 'Joined'}</th>
+                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">{t('admin.user')}</th>
+                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">{t('common.role')}</th>
+                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase hidden md:table-cell">{t('admin.totalDeals')}</th>
+                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase hidden md:table-cell">{t('admin.totalContacts')}</th>
+                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase hidden lg:table-cell">{t('admin.joinDate')}</th>
                       <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">{t('common.actions')}</th>
                     </tr>
                   </thead>
@@ -322,9 +321,9 @@ export default function AdminPage() {
                             onChange={(e) => updateUserRole(user.id, e.target.value)}
                             className="text-xs border border-gray-300 rounded-lg px-2 py-1 bg-white"
                           >
-                            <option value="user">user</option>
-                            <option value="admin">admin</option>
-                            <option value="superadmin">superadmin</option>
+                            <option value="user">{t('admin.user')}</option>
+                            <option value="admin">{t('common.admin')}</option>
+                            <option value="superadmin">{t('admin.superAdmin')}</option>
                           </select>
                         </td>
                         <td className="px-4 py-3 text-sm text-gray-600 hidden md:table-cell">{user._count.deals}</td>
@@ -347,49 +346,49 @@ export default function AdminPage() {
         {activeTab === 'discounts' && (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-semibold text-gray-900">{lang === 'fr' ? 'Codes de réduction' : lang === 'es' ? 'Códigos de descuento' : 'Discount Codes'}</h3>
+              <h3 className="text-lg font-semibold text-gray-900">{t('admin.discounts')}</h3>
               <Button onClick={() => setShowCreateDiscount(!showCreateDiscount)} className="bg-indigo-600 hover:bg-indigo-700">
                 <Plus className="w-4 h-4 mr-1.5" />
-                {lang === 'fr' ? 'Créer' : lang === 'es' ? 'Crear' : 'Create'}
+                {t('common.create')}
               </Button>
             </div>
 
             {showCreateDiscount && (
               <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-4">
-                <h4 className="font-medium text-gray-900">{lang === 'fr' ? 'Nouveau code de réduction' : lang === 'es' ? 'Nuevo código de descuento' : 'New Discount Code'}</h4>
+                <h4 className="font-medium text-gray-900">{t('admin.createDiscount')}</h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                   <div>
-                    <label className="text-xs font-medium text-gray-600">Code *</label>
+                    <label className="text-xs font-medium text-gray-600">{t('admin.discountCode')} *</label>
                     <input type="text" value={newDiscount.code} onChange={(e) => setNewDiscount({ ...newDiscount, code: e.target.value.toUpperCase() })} placeholder="e.g. SUMMER25" className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg text-sm uppercase" />
                   </div>
                   <div>
-                    <label className="text-xs font-medium text-gray-600">Type</label>
+                    <label className="text-xs font-medium text-gray-600">{t('common.type')}</label>
                     <select value={newDiscount.type} onChange={(e) => setNewDiscount({ ...newDiscount, type: e.target.value })} className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg text-sm">
-                      <option value="percentage">{lang === 'fr' ? 'Pourcentage' : lang === 'es' ? 'Porcentaje' : 'Percentage'}</option>
-                      <option value="fixed">{lang === 'fr' ? 'Montant fixe' : lang === 'es' ? 'Monto fijo' : 'Fixed Amount'}</option>
+                      <option value="percentage">{t('admin.percentage')}</option>
+                      <option value="fixed">{t('admin.fixedAmount')}</option>
                     </select>
                   </div>
                   <div>
-                    <label className="text-xs font-medium text-gray-600">{lang === 'fr' ? 'Valeur' : lang === 'es' ? 'Valor' : 'Value'} *</label>
+                    <label className="text-xs font-medium text-gray-600">{t('admin.discountValue')} *</label>
                     <input type="number" value={newDiscount.value} onChange={(e) => setNewDiscount({ ...newDiscount, value: e.target.value })} placeholder={newDiscount.type === 'percentage' ? 'e.g. 25' : 'e.g. 10'} className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" />
                   </div>
                   <div>
-                    <label className="text-xs font-medium text-gray-600">{lang === 'fr' ? 'Utilisations max' : lang === 'es' ? 'Usos máximos' : 'Max Uses'}</label>
-                    <input type="number" value={newDiscount.maxUses} onChange={(e) => setNewDiscount({ ...newDiscount, maxUses: e.target.value })} placeholder={lang === 'fr' ? 'Illimité' : lang === 'es' ? 'Ilimitado' : 'Unlimited'} className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" />
+                    <label className="text-xs font-medium text-gray-600">{t('admin.maxUses')}</label>
+                    <input type="number" value={newDiscount.maxUses} onChange={(e) => setNewDiscount({ ...newDiscount, maxUses: e.target.value })} placeholder={t('admin.unlimited')} className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" />
                   </div>
                   <div>
-                    <label className="text-xs font-medium text-gray-600">{lang === 'fr' ? 'Expire le' : lang === 'es' ? 'Expira el' : 'Expires'}</label>
+                    <label className="text-xs font-medium text-gray-600">{t('admin.validUntil')}</label>
                     <input type="date" value={newDiscount.validUntil} onChange={(e) => setNewDiscount({ ...newDiscount, validUntil: e.target.value })} className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" />
                   </div>
                   <div>
-                    <label className="text-xs font-medium text-gray-600">Description</label>
-                    <input type="text" value={newDiscount.description} onChange={(e) => setNewDiscount({ ...newDiscount, description: e.target.value })} placeholder={lang === 'fr' ? 'Optionnel' : lang === 'es' ? 'Opcional' : 'Optional'} className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" />
+                    <label className="text-xs font-medium text-gray-600">{t('common.description')}</label>
+                    <input type="text" value={newDiscount.description} onChange={(e) => setNewDiscount({ ...newDiscount, description: e.target.value })} placeholder={t('common.optional')} className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" />
                   </div>
                 </div>
                 <div className="flex gap-2 pt-2">
                   <Button onClick={createDiscount} disabled={saving} className="bg-indigo-600 hover:bg-indigo-700">
                     {saving ? <Loader2 className="w-4 h-4 animate-spin mr-1.5" /> : <Plus className="w-4 h-4 mr-1.5" />}
-                    {lang === 'fr' ? 'Créer le code' : lang === 'es' ? 'Crear código' : 'Create Code'}
+                    {t('admin.createDiscount')}
                   </Button>
                   <Button variant="outline" onClick={() => setShowCreateDiscount(false)}>
                     {t('common.cancel')}
@@ -411,13 +410,13 @@ export default function AdminPage() {
                     </div>
                   </div>
                   <p className="text-lg font-bold text-gray-900">
-                    {d.type === 'percentage' ? `${d.value}%` : `$${d.value}`} {lang === 'fr' ? 'de réduction' : lang === 'es' ? 'de descuento' : 'off'}
+                    {d.type === 'percentage' ? `${d.value}%` : `$${d.value}`}
                   </p>
                   {d.description && <p className="text-xs text-gray-500 mt-1">{d.description}</p>}
                   <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-100">
                     <div className="text-xs text-gray-500">
-                      {lang === 'fr' ? 'Utilisé' : lang === 'es' ? 'Usado' : 'Used'}: {d.usedCount}{d.maxUses ? `/${d.maxUses}` : ''}
-                      {d.validUntil && (<span className="ml-2">{lang === 'fr' ? 'Expire' : lang === 'es' ? 'Expira' : 'Expires'}: {new Date(d.validUntil).toLocaleDateString()}</span>)}
+                      {t('admin.usageCount')}: {d.usedCount}{d.maxUses ? `/${d.maxUses}` : ''}
+                      {d.validUntil && (<span className="ml-2">{t('admin.validUntil')}: {new Date(d.validUntil).toLocaleDateString()}</span>)}
                     </div>
                     <button onClick={() => deleteDiscount(d.id)} className="p-1 text-red-400 hover:text-red-600"><Trash2 className="w-3.5 h-3.5" /></button>
                   </div>
@@ -426,8 +425,7 @@ export default function AdminPage() {
               {discounts.length === 0 && (
                 <div className="col-span-full text-center py-12 text-gray-500">
                   <Tag className="w-12 h-12 mx-auto mb-3 text-gray-300" />
-                  <p className="font-medium">{lang === 'fr' ? 'Aucun code de réduction' : lang === 'es' ? 'Sin códigos de descuento' : 'No discount codes yet'}</p>
-                  <p className="text-sm mt-1">{lang === 'fr' ? 'Créez votre premier code ci-dessus' : lang === 'es' ? 'Cree su primer código arriba' : 'Create your first code above'}</p>
+                  <p className="font-medium">{t('admin.noDiscounts')}</p>
                 </div>
               )}
             </div>

@@ -71,12 +71,12 @@ export default function PipelinePage() {
   const handleEdit = (deal: Deal) => { setEditingDeal(deal); setFormOpen(true); };
 
   const handleDelete = async (dealId: string) => {
-    if (!confirm(t('common.confirm') + '?')) return;
+    if (!confirm(t('common.confirmDelete'))) return;
     try {
       const res = await fetch(`/api/deals/${dealId}`, { method: 'DELETE' });
-      if (res.ok) { toast.success('Deal deleted'); fetchDeals(); }
-      else toast.error('Failed to delete deal');
-    } catch { toast.error('Something went wrong'); }
+      if (res.ok) { toast.success(t('pipeline.deleteDeal') + ' ✓'); fetchDeals(); }
+      else toast.error(t('errors.generic'));
+    } catch { toast.error(t('errors.generic')); }
   };
 
   const handleStageChange = async (dealId: string, newStage: string): Promise<void> => {
@@ -87,8 +87,8 @@ export default function PipelinePage() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ stage: newStage, status, ...(probability !== undefined && { probability }) }),
     });
-    if (res.ok) { toast.success('Stage updated'); fetchDeals(); }
-    else throw new Error('Failed to update stage');
+    if (res.ok) { toast.success(t('notifications.dealUpdated')); fetchDeals(); }
+    else throw new Error(t('errors.generic'));
   };
 
   const handleLogFollowup = async (dealId: string) => {
@@ -98,8 +98,8 @@ export default function PipelinePage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ notes: 'Follow-up logged' }),
       });
-      if (res.ok) { toast.success('Follow-up logged!'); fetchDeals(); }
-    } catch { toast.error('Failed to log follow-up'); }
+      if (res.ok) { toast.success(t('followups.logFollowup') + ' ✓'); fetchDeals(); }
+    } catch { toast.error(t('errors.generic')); }
   };
 
   const toggleSort = (field: string) => {
@@ -220,13 +220,13 @@ export default function PipelinePage() {
                   onClick={() => setViewMode('table')}
                   className={`flex-1 flex items-center justify-center gap-1 px-2 py-1.5 rounded-md text-sm font-medium transition-all ${viewMode === 'table' ? 'bg-indigo-600 text-white' : 'text-gray-500'}`}
                 >
-                  <List className="w-4 h-4" /> List
+                  <List className="w-4 h-4" /> {t('pipeline.tableView')}
                 </button>
                 <button
                   onClick={() => setViewMode('kanban')}
                   className={`flex-1 flex items-center justify-center gap-1 px-2 py-1.5 rounded-md text-sm font-medium transition-all ${viewMode === 'kanban' ? 'bg-indigo-600 text-white' : 'text-gray-500'}`}
                 >
-                  <LayoutGrid className="w-4 h-4" /> Kanban
+                  <LayoutGrid className="w-4 h-4" /> {t('pipeline.kanbanView')}
                 </button>
               </div>
             </div>
@@ -323,19 +323,19 @@ export default function PipelinePage() {
                           <td className="px-4 py-3 text-sm text-gray-600">{formatDate(deal.expectedClose)}</td>
                           <td className="px-4 py-3">
                             <div className="flex items-center gap-1">
-                              <span className={`text-sm ${needsFollowup ? 'text-red-600 font-medium' : 'text-gray-600'}`}>{daysAgo}d ago</span>
+                              <span className={`text-sm ${needsFollowup ? 'text-red-600 font-medium' : 'text-gray-600'}`}>{t('time.daysAgo', { count: daysAgo })}</span>
                               {needsFollowup && <AlertTriangle className="w-4 h-4 text-red-500" />}
                             </div>
                           </td>
                           <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
                             <div className="flex items-center gap-1">
-                              <Button size="icon" variant="ghost" onClick={() => handleLogFollowup(deal.id)} title="Log Follow-up">
+                              <Button size="icon" variant="ghost" onClick={() => handleLogFollowup(deal.id)} title={t('followups.logFollowup')}>
                                 <Phone className="w-4 h-4" />
                               </Button>
-                              <Button size="icon" variant="ghost" onClick={() => handleEdit(deal)} title="Edit">
+                              <Button size="icon" variant="ghost" onClick={() => handleEdit(deal)} title={t('common.edit')}>
                                 <Pencil className="w-4 h-4" />
                               </Button>
-                              <Button size="icon" variant="ghost" onClick={() => handleDelete(deal.id)} title="Delete">
+                              <Button size="icon" variant="ghost" onClick={() => handleDelete(deal.id)} title={t('common.delete')}>
                                 <Trash2 className="w-4 h-4 text-red-500" />
                               </Button>
                             </div>
@@ -391,7 +391,7 @@ export default function PipelinePage() {
                       <span className="text-gray-500">{deal.probability}%</span>
                       {needsFollowup && (
                         <span className="flex items-center gap-1 text-red-600 text-xs font-medium">
-                          <AlertTriangle className="w-3 h-3" />{daysAgo}d overdue
+                          <AlertTriangle className="w-3 h-3" />{t('followups.overdue')}
                         </span>
                       )}
                     </div>

@@ -5,6 +5,7 @@ import { formatCurrency, getDaysAgo, getStageColor } from '@/lib/utils';
 import { Clock, Phone, Building2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
+import { useTranslation } from '@/contexts/language-context';
 
 interface FollowupListProps {
   deals: (Deal & { daysOverdue?: number })[];
@@ -12,6 +13,7 @@ interface FollowupListProps {
 }
 
 export default function FollowupList({ deals, onLogFollowup }: FollowupListProps) {
+  const { t } = useTranslation();
   const safeDeals = deals ?? [];
 
   if (safeDeals.length === 0) {
@@ -19,13 +21,13 @@ export default function FollowupList({ deals, onLogFollowup }: FollowupListProps
       <div className="bg-white rounded-xl p-4 sm:p-6 shadow-sm">
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h3 className="text-lg font-semibold text-gray-900">Follow-ups Needed</h3>
-            <p className="text-sm text-gray-500">Deals requiring attention</p>
+            <h3 className="text-lg font-semibold text-gray-900">{t('dashboard.followupsNeeded')}</h3>
+            <p className="text-sm text-gray-500">{t('followups.subtitle')}</p>
           </div>
         </div>
         <div className="flex flex-col items-center justify-center py-8 text-gray-400">
           <Clock className="w-12 h-12 mb-3" />
-          <p className="text-sm">No follow-ups needed right now!</p>
+          <p className="text-sm">{t('followups.noFollowups')}</p>
         </div>
       </div>
     );
@@ -35,11 +37,11 @@ export default function FollowupList({ deals, onLogFollowup }: FollowupListProps
     <div className="bg-white rounded-xl p-4 sm:p-6 shadow-sm">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h3 className="text-lg font-semibold text-gray-900">Follow-ups Needed</h3>
-          <p className="text-sm text-gray-500">{safeDeals.length} deals requiring attention</p>
+          <h3 className="text-lg font-semibold text-gray-900">{t('dashboard.followupsNeeded')}</h3>
+          <p className="text-sm text-gray-500">{safeDeals.length} {t('followups.subtitle').toLowerCase()}</p>
         </div>
         <Link href="/followups">
-          <Button variant="outline" size="sm">View All</Button>
+          <Button variant="outline" size="sm">{t('common.viewAll')}</Button>
         </Link>
       </div>
       <div className="space-y-3 max-h-72 overflow-y-auto">
@@ -66,7 +68,7 @@ export default function FollowupList({ deals, onLogFollowup }: FollowupListProps
               <div className="text-right">
                 <p className="text-sm font-medium text-gray-900">{formatCurrency(deal.value)}</p>
                 <p className="text-xs text-red-600">
-                  {deal.daysOverdue ?? getDaysAgo(deal.lastContactDate)} days ago
+                  {t('time.daysAgo', { count: deal.daysOverdue ?? getDaysAgo(deal.lastContactDate) })}
                 </p>
               </div>
               <Button
