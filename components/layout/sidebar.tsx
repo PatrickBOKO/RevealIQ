@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { signOut } from 'next-auth/react';
+import { signOut, useSession } from 'next-auth/react';
 import { cn } from '@/lib/utils';
 import {
   LayoutDashboard,
@@ -18,6 +18,7 @@ import {
   TrendingUp,
   CreditCard,
   X,
+  Shield,
 } from 'lucide-react';
 import { useState } from 'react';
 import WorkspaceSelector from '@/components/workspace/workspace-selector';
@@ -32,6 +33,9 @@ export default function Sidebar({ mobileOpen = false, onMobileClose }: SidebarPr
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
   const { t } = useTranslation();
+  const { data: session } = useSession();
+  const userRole = (session?.user as any)?.role;
+  const isAdmin = userRole === 'admin' || userRole === 'superadmin';
 
   const navItems = [
     { href: '/dashboard', label: t('nav.dashboard'), icon: LayoutDashboard },
@@ -42,6 +46,7 @@ export default function Sidebar({ mobileOpen = false, onMobileClose }: SidebarPr
     { href: '/import', label: t('nav.import'), icon: Upload },
     { href: '/billing', label: t('nav.billing'), icon: CreditCard },
     { href: '/settings', label: t('nav.settings'), icon: Settings },
+    ...(isAdmin ? [{ href: '/admin', label: t('nav.admin') || 'Admin', icon: Shield }] : []),
   ];
 
   const sidebarContent = (

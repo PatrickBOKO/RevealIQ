@@ -15,9 +15,14 @@ model User {
   password      String
   name          String
   role          String    @default("user")
+  currency      String    @default("USD")
+  language      String    @default("en")
+  notifyEmail   Boolean   @default(true)
+  notifyWhatsApp Boolean  @default(false)
+  whatsapp      String?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
-  
+
   deals         Deal[]    @relation("DealOwner")
   contacts      Contact[] @relation("ContactOwner")
   organizations Organization[] @relation("OrganizationOwner")
@@ -28,6 +33,7 @@ model User {
   subscriptions Subscription[]
   payments      Payment[]
   passwordResetTokens PasswordResetToken[]
+  notificationLogs NotificationLog[]
 }
 
 model Workspace {
@@ -36,10 +42,10 @@ model Workspace {
   slug        String   @unique
   description String?
   ownerId     String
-  plan        String   @default("free") // free, starter, pro, enterprise
+  plan        String   @default("free")
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
-  
+
   owner       User     @relation("WorkspaceOwner", fields: [ownerId], references: [id])
   members     WorkspaceMember[]
   organizations Organization[]
@@ -51,12 +57,12 @@ model WorkspaceMember {
   id          String   @id @default(cuid())
   workspaceId String
   userId      String
-  role        String   @default("member") // owner, admin, member, viewer
+  role        String   @default("member")
   joinedAt    DateTime @default(now())
-  
+
   workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  
+
   @@unique([workspaceId, userId])
 }
 
@@ -72,7 +78,7 @@ model Organization {
   workspaceId   String?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
-  
+
   owner         User      @relation("OrganizationOwner", fields: [ownerId], references: [id])
   workspace     Workspace? @relation(fields: [workspaceId], references: [id], onDelete: SetNull)
   contacts      Contact[]
@@ -84,6 +90,7 @@ model Contact {
   name           String
   email          String?
   phone          String?
+  whatsapp       String?
   position       String?
   notes          String?   @db.Text
   organizationId String?
@@ -91,7 +98,7 @@ model Contact {
   workspaceId    String?
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
-  
+
   organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
   owner          User      @relation("ContactOwner", fields: [ownerId], references: [id])
   workspace      Workspace? @relation(fields: [workspaceId], references: [id], onDelete: SetNull)
@@ -108,6 +115,7 @@ model Deal {
   stage            String    @default("Lead")
   status           String    @default("Open")
   value            Decimal   @default(0) @db.Decimal(15, 2)
+  currency         String    @default("USD")
   probability      Int       @default(10)
   expectedClose    DateTime?
   source           String?
@@ -117,7 +125,7 @@ model Deal {
   lastContactDate  DateTime  @default(now())
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
-  
+
   organization     Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
   contact          Contact?   @relation(fields: [contactId], references: [id], onDelete: SetNull)
   owner            User       @relation("DealOwner", fields: [ownerId], references: [id])
@@ -133,7 +141,7 @@ model Activity {
   notes     String?  @db.Text
   date      DateTime @default(now())
   createdAt DateTime @default(now())
-  
+
   deal      Deal     @relation(fields: [dealId], references: [id], onDelete: Cascade)
   user      User     @relation(fields: [userId], references: [id])
 }
@@ -141,16 +149,16 @@ model Activity {
 model Goal {
   id          String   @id @default(cuid())
   userId      String
-  type        String   @default("monthly") // monthly, quarterly, yearly
+  type        String   @default("monthly")
   targetValue Decimal  @db.Decimal(15, 2)
-  month       Int?     // 1-12 for monthly goals
-  quarter     Int?     // 1-4 for quarterly goals
+  month       Int?
+  quarter     Int?
   year        Int
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
-  
+
   user        User     @relation(fields: [userId], references: [id])
-  
+
   @@unique([userId, type, year, month])
   @@unique([userId, type, year, quarter])
 }
@@ -158,18 +166,20 @@ model Goal {
 model Subscription {
   id                String    @id @default(cuid())
   userId            String
-  plan              String    // starter, professional, enterprise
-  status            String    @default("pending") // pending, active, cancelled, expired
+  plan              String
+  status            String    @default("pending")
   amount            Decimal   @db.Decimal(10, 2)
-  currency          String    @default("ZAR")
-  billingCycle      String    @default("monthly") // monthly, yearly
+  currency          String    @default("USD")
+  billingCycle      String    @default("monthly")
+  discountId        String?
   currentPeriodStart DateTime?
   currentPeriodEnd  DateTime?
   cancelledAt       DateTime?
   createdAt         DateTime  @default(now())
   updatedAt         DateTime  @updatedAt
-  
+
   user              User      @relation(fields: [userId], references: [id])
+  discount          Discount? @relation(fields: [discountId], references: [id])
   payments          Payment[]
 }
 
@@ -178,20 +188,54 @@ model Payment {
   subscriptionId  String?
   userId          String
   amount          Decimal  @db.Decimal(10, 2)
-  currency        String   @default("ZAR")
-  status          String   @default("pending") // pending, completed, failed, refunded
-  paymentMethod   String?  // credit_card, eft, paypal
+  currency        String   @default("USD")
+  status          String   @default("pending")
+  paymentMethod   String?
   paymentGateway  String   @default("payfast")
-  gatewayPaymentId String? // PayFast payment ID
-  gatewayReference String? // m_payment_id
+  gatewayPaymentId String?
+  gatewayReference String?
   description     String?
   metadata        Json?
   paidAt          DateTime?
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
-  
+
   subscription    Subscription? @relation(fields: [subscriptionId], references: [id])
   user            User          @relation(fields: [userId], references: [id])
+}
+
+model Discount {
+  id            String    @id @default(cuid())
+  code          String    @unique
+  description   String?
+  type          String    @default("percentage")
+  value         Decimal   @db.Decimal(10, 2)
+  currency      String?
+  maxUses       Int?
+  usedCount     Int       @default(0)
+  minPlanLevel  String?
+  validFrom     DateTime  @default(now())
+  validUntil    DateTime?
+  active        Boolean   @default(true)
+  createdBy     String
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  subscriptions Subscription[]
+}
+
+model NotificationLog {
+  id        String   @id @default(cuid())
+  userId    String
+  type      String
+  channel   String
+  subject   String?
+  message   String   @db.Text
+  status    String   @default("sent")
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id])
 }
 
 model PasswordResetToken {
@@ -201,6 +245,6 @@ model PasswordResetToken {
   expiresAt DateTime
   used      Boolean  @default(false)
   createdAt DateTime @default(now())
-  
+
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

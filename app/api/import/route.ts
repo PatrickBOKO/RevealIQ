@@ -50,6 +50,7 @@ export async function POST(request: Request) {
               name: row[mapping.name] || `Contact ${i + 1}`,
               email: row[mapping.email] || null,
               phone: row[mapping.phone] || null,
+              whatsapp: row[mapping.whatsapp] || null,
               position: row[mapping.position] || null,
               notes: row[mapping.notes] || null,
               organizationId,

@@ -4,6 +4,8 @@ import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth-options';
 import { prisma } from '@/lib/prisma';
+import { sendDealStageChange } from '@/lib/email';
+import { formatCurrencyValue } from '@/lib/currency';
 
 export async function GET(
   request: Request,
@@ -94,6 +96,15 @@ export async function PUT(
           notes: `Stage changed from ${oldDeal?.stage} to ${data.stage}`,
         },
       });
+
+      const user = await prisma.user.findUnique({
+        where: { id: userId },
+        select: { notifyEmail: true, email: true },
+      });
+      if (user?.notifyEmail) {
+        const valueStr = formatCurrencyValue(deal.value?.toString(), deal.currency || 'USD');
+        sendDealStageChange(user.email, deal.name, oldDeal!.stage, data.stage, valueStr).catch(() => {});
+      }
     }
 
     return NextResponse.json({

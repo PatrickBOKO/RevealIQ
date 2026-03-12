@@ -1,6 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: 'standalone',
+  swcMinify: false,
   eslint: {
     ignoreDuringBuilds: true,
   },
@@ -11,8 +12,6 @@ const nextConfig = {
   experimental: {
     cpus: 1,
     workerThreads: false,
-    webpackBuildWorker: false,
-    forceSwcTransforms: false,
   },
 };
 

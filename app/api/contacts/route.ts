@@ -65,6 +65,7 @@ export async function POST(request: Request) {
         name: data.name,
         email: data.email || null,
         phone: data.phone || null,
+        whatsapp: data.whatsapp || null,
         position: data.position || null,
         notes: data.notes || null,
         organizationId: data.organizationId || null,

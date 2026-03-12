@@ -9,10 +9,11 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { useTranslation } from '@/contexts/language-context';
 import { useLanguage } from '@/contexts/language-context';
-import { User, Globe, Bell, Lock, Save, Check, Eye, EyeOff } from 'lucide-react';
+import { CURRENCIES } from '@/lib/currency';
+import { User, Globe, Bell, Lock, Save, Check, Eye, EyeOff, DollarSign, MessageSquare } from 'lucide-react';
 import toast from 'react-hot-toast';
 
-type TabType = 'profile' | 'language' | 'notifications' | 'security';
+type TabType = 'profile' | 'language' | 'currency' | 'notifications' | 'security';
 
 export default function SettingsPage() {
   const { t } = useTranslation();
@@ -20,14 +21,15 @@ export default function SettingsPage() {
   const { data: session } = useSession() || {};
   const [activeTab, setActiveTab] = useState<TabType>('profile');
   const [loading, setLoading] = useState(false);
-  
-  // Profile state
+
   const [profileData, setProfileData] = useState({
     name: '',
     email: '',
+    whatsapp: '',
   });
 
-  // Password state
+  const [selectedCurrency, setSelectedCurrency] = useState('USD');
+
   const [passwordData, setPasswordData] = useState({
     currentPassword: '',
     newPassword: '',
@@ -37,12 +39,13 @@ export default function SettingsPage() {
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  // Notification preferences state
   const [notifications, setNotifications] = useState({
     emailFollowupReminders: true,
     emailDealStageChanges: true,
     emailPaymentConfirmations: true,
     emailWeeklyDigest: false,
+    notifyEmail: true,
+    notifyWhatsApp: false,
   });
 
   useEffect(() => {
@@ -50,9 +53,37 @@ export default function SettingsPage() {
       setProfileData({
         name: session.user.name || '',
         email: session.user.email || '',
+        whatsapp: '',
       });
     }
+    const stored = localStorage.getItem('revealiq-currency');
+    if (stored && CURRENCIES[stored]) {
+      setSelectedCurrency(stored);
+    }
+    fetchProfile();
   }, [session]);
+
+  const fetchProfile = async () => {
+    try {
+      const res = await fetch('/api/settings/profile', { credentials: 'include' });
+      if (res.ok) {
+        const data = await res.json();
+        setProfileData((prev) => ({
+          ...prev,
+          name: data.name || prev.name,
+          whatsapp: data.whatsapp || '',
+        }));
+        if (data.currency && CURRENCIES[data.currency]) {
+          setSelectedCurrency(data.currency);
+        }
+        setNotifications((prev) => ({
+          ...prev,
+          notifyEmail: data.notifyEmail ?? true,
+          notifyWhatsApp: data.notifyWhatsApp ?? false,
+        }));
+      }
+    } catch {}
+  };
 
   const handleProfileSave = async () => {
     setLoading(true);
@@ -60,21 +91,32 @@ export default function SettingsPage() {
       const res = await fetch('/api/settings/profile', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(profileData),
+        body: JSON.stringify({
+          name: profileData.name,
+          whatsapp: profileData.whatsapp,
+          currency: selectedCurrency,
+          notifyEmail: notifications.notifyEmail,
+          notifyWhatsApp: notifications.notifyWhatsApp,
+        }),
         credentials: 'include',
       });
-
       if (res.ok) {
         toast.success(t('settings.profileUpdated'));
       } else {
         const data = await res.json();
         toast.error(data.error || t('settings.updateFailed'));
       }
-    } catch (error) {
+    } catch {
       toast.error(t('settings.updateFailed'));
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleCurrencyChange = (code: string) => {
+    setSelectedCurrency(code);
+    localStorage.setItem('revealiq-currency', code);
+    handleProfileSave();
   };
 
   const handlePasswordChange = async () => {
@@ -82,12 +124,10 @@ export default function SettingsPage() {
       toast.error(t('settings.passwordMismatch'));
       return;
     }
-
     if (passwordData.newPassword.length < 8) {
       toast.error(t('settings.passwordTooShort'));
       return;
     }
-
     setLoading(true);
     try {
       const res = await fetch('/api/settings/password', {
@@ -99,19 +139,14 @@ export default function SettingsPage() {
         }),
         credentials: 'include',
       });
-
       if (res.ok) {
         toast.success(t('settings.passwordUpdated'));
-        setPasswordData({
-          currentPassword: '',
-          newPassword: '',
-          confirmPassword: '',
-        });
+        setPasswordData({ currentPassword: '', newPassword: '', confirmPassword: '' });
       } else {
         const data = await res.json();
         toast.error(data.error || t('settings.updateFailed'));
       }
-    } catch (error) {
+    } catch {
       toast.error(t('settings.updateFailed'));
     } finally {
       setLoading(false);
@@ -121,20 +156,25 @@ export default function SettingsPage() {
   const handleNotificationSave = async () => {
     setLoading(true);
     try {
-      const res = await fetch('/api/settings/notifications', {
+      const res = await fetch('/api/settings/profile', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(notifications),
+        body: JSON.stringify({
+          name: profileData.name,
+          whatsapp: profileData.whatsapp,
+          currency: selectedCurrency,
+          notifyEmail: notifications.notifyEmail,
+          notifyWhatsApp: notifications.notifyWhatsApp,
+        }),
         credentials: 'include',
       });
-
       if (res.ok) {
         toast.success(t('settings.notificationsUpdated'));
       } else {
         const data = await res.json();
         toast.error(data.error || t('settings.updateFailed'));
       }
-    } catch (error) {
+    } catch {
       toast.error(t('settings.updateFailed'));
     } finally {
       setLoading(false);
@@ -144,34 +184,34 @@ export default function SettingsPage() {
   const tabs = [
     { id: 'profile' as TabType, label: t('settings.profile'), icon: User },
     { id: 'language' as TabType, label: t('settings.language'), icon: Globe },
+    { id: 'currency' as TabType, label: t('settings.currencyPreference') || 'Currency', icon: DollarSign },
     { id: 'notifications' as TabType, label: t('settings.notifications'), icon: Bell },
     { id: 'security' as TabType, label: t('settings.security'), icon: Lock },
   ];
 
+  const currencyList = Object.values(CURRENCIES);
+
   return (
     <MainLayout title={t('settings.title')} subtitle={t('settings.subtitle')}>
       <div className="max-w-4xl mx-auto">
-        {/* Tabs */}
         <div className="flex space-x-1 mb-6 sm:mb-8 bg-muted/30 p-1 rounded-lg overflow-x-auto">
           {tabs.map((tab) => (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors flex-1 justify-center ${
+              className={`flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium transition-colors flex-1 justify-center whitespace-nowrap ${
                 activeTab === tab.id
                   ? 'bg-white shadow-sm text-primary'
                   : 'text-muted-foreground hover:text-foreground'
               }`}
             >
-              <tab.icon className="h-4 w-4" />
+              <tab.icon className="h-4 w-4 shrink-0" />
               <span className="hidden sm:inline">{tab.label}</span>
             </button>
           ))}
         </div>
 
-        {/* Tab Content */}
         <div className="bg-white rounded-xl shadow-sm border p-4 sm:p-6">
-          {/* Profile Tab */}
           {activeTab === 'profile' && (
             <div className="space-y-6">
               <div>
@@ -200,6 +240,22 @@ export default function SettingsPage() {
                       {t('settings.emailCannotChange')}
                     </p>
                   </div>
+                  <div>
+                    <Label htmlFor="whatsapp" className="flex items-center gap-2">
+                      <MessageSquare className="h-4 w-4 text-green-600" />
+                      {t('settings.whatsappNumber')}
+                    </Label>
+                    <Input
+                      id="whatsapp"
+                      value={profileData.whatsapp}
+                      onChange={(e) => setProfileData({ ...profileData, whatsapp: e.target.value })}
+                      placeholder="+1234567890"
+                      className="mt-1"
+                    />
+                    <p className="text-xs text-muted-foreground mt-1">
+                      {t('settings.whatsappDescription')}
+                    </p>
+                  </div>
                 </div>
               </div>
               <div className="flex justify-end">
@@ -211,7 +267,6 @@ export default function SettingsPage() {
             </div>
           )}
 
-          {/* Language Tab */}
           {activeTab === 'language' && (
             <div className="space-y-6">
               <div>
@@ -244,18 +299,88 @@ export default function SettingsPage() {
             </div>
           )}
 
-          {/* Notifications Tab */}
+          {activeTab === 'currency' && (
+            <div className="space-y-6">
+              <div>
+                <h3 className="text-lg font-semibold mb-4">{t('settings.currencyPreference')}</h3>
+                <p className="text-sm text-muted-foreground mb-4">
+                  {t('settings.currencyDescription')}
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {currencyList.map((cur) => (
+                    <button
+                      key={cur.code}
+                      onClick={() => handleCurrencyChange(cur.code)}
+                      className={`flex items-center justify-between p-4 rounded-lg border-2 transition-all ${
+                        selectedCurrency === cur.code
+                          ? 'border-primary bg-primary/5'
+                          : 'border-gray-200 hover:border-gray-300'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <span className="text-xl font-bold text-primary w-12">{cur.symbol}</span>
+                        <div className="text-left">
+                          <p className="font-medium">{cur.name}</p>
+                          <p className="text-xs text-muted-foreground">{cur.code}</p>
+                        </div>
+                      </div>
+                      {selectedCurrency === cur.code && (
+                        <Check className="h-5 w-5 text-primary" />
+                      )}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
           {activeTab === 'notifications' && (
             <div className="space-y-6">
               <div>
-                <h3 className="text-lg font-semibold mb-4">{t('settings.notificationPreferences')}</h3>
-                <div className="space-y-4">
+                <h3 className="text-lg font-semibold mb-2">{t('settings.notificationPreferences')}</h3>
+                <p className="text-sm text-muted-foreground mb-4">
+                  {t('notifications.notificationSettings')}
+                </p>
+                <div className="space-y-3 mb-6">
+                  <div className="flex items-center justify-between p-4 bg-blue-50 rounded-lg border border-blue-100">
+                    <div className="flex items-center gap-3">
+                      <Bell className="h-5 w-5 text-blue-600" />
+                      <div>
+                        <p className="font-medium">{t('notifications.emailNotifications')}</p>
+                        <p className="text-sm text-muted-foreground">{t('settings.followupRemindersDesc')}</p>
+                      </div>
+                    </div>
+                    <Switch
+                      checked={notifications.notifyEmail}
+                      onCheckedChange={(checked) =>
+                        setNotifications({ ...notifications, notifyEmail: checked })
+                      }
+                    />
+                  </div>
+                  <div className="flex items-center justify-between p-4 bg-green-50 rounded-lg border border-green-100">
+                    <div className="flex items-center gap-3">
+                      <MessageSquare className="h-5 w-5 text-green-600" />
+                      <div>
+                        <p className="font-medium">{t('notifications.whatsappNotifications')}</p>
+                        <p className="text-sm text-muted-foreground">{t('settings.whatsappDescription')}</p>
+                      </div>
+                    </div>
+                    <Switch
+                      checked={notifications.notifyWhatsApp}
+                      onCheckedChange={(checked) =>
+                        setNotifications({ ...notifications, notifyWhatsApp: checked })
+                      }
+                    />
+                  </div>
+                </div>
+                <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3">
+                  {t('notifications.emailNotifications')}
+                </h4>
+                <div className="space-y-3">
                   <div className="flex items-center justify-between p-4 bg-muted/30 rounded-lg">
                     <div>
                       <p className="font-medium">{t('settings.followupReminders')}</p>
-                      <p className="text-sm text-muted-foreground">
-                        {t('settings.followupRemindersDesc')}
-                      </p>
+                      <p className="text-sm text-muted-foreground">{t('settings.followupRemindersDesc')}</p>
                     </div>
                     <Switch
                       checked={notifications.emailFollowupReminders}
@@ -267,9 +392,7 @@ export default function SettingsPage() {
                   <div className="flex items-center justify-between p-4 bg-muted/30 rounded-lg">
                     <div>
                       <p className="font-medium">{t('settings.dealStageChanges')}</p>
-                      <p className="text-sm text-muted-foreground">
-                        {t('settings.dealStageChangesDesc')}
-                      </p>
+                      <p className="text-sm text-muted-foreground">{t('settings.dealStageChangesDesc')}</p>
                     </div>
                     <Switch
                       checked={notifications.emailDealStageChanges}
@@ -281,9 +404,7 @@ export default function SettingsPage() {
                   <div className="flex items-center justify-between p-4 bg-muted/30 rounded-lg">
                     <div>
                       <p className="font-medium">{t('settings.paymentConfirmations')}</p>
-                      <p className="text-sm text-muted-foreground">
-                        {t('settings.paymentConfirmationsDesc')}
-                      </p>
+                      <p className="text-sm text-muted-foreground">{t('settings.paymentConfirmationsDesc')}</p>
                     </div>
                     <Switch
                       checked={notifications.emailPaymentConfirmations}
@@ -295,9 +416,7 @@ export default function SettingsPage() {
                   <div className="flex items-center justify-between p-4 bg-muted/30 rounded-lg">
                     <div>
                       <p className="font-medium">{t('settings.weeklyDigest')}</p>
-                      <p className="text-sm text-muted-foreground">
-                        {t('settings.weeklyDigestDesc')}
-                      </p>
+                      <p className="text-sm text-muted-foreground">{t('settings.weeklyDigestDesc')}</p>
                     </div>
                     <Switch
                       checked={notifications.emailWeeklyDigest}
@@ -317,7 +436,6 @@ export default function SettingsPage() {
             </div>
           )}
 
-          {/* Security Tab */}
           {activeTab === 'security' && (
             <div className="space-y-6">
               <div>
@@ -339,11 +457,7 @@ export default function SettingsPage() {
                         onClick={() => setShowCurrentPassword(!showCurrentPassword)}
                         className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                       >
-                        {showCurrentPassword ? (
-                          <EyeOff className="h-4 w-4" />
-                        ) : (
-                          <Eye className="h-4 w-4" />
-                        )}
+                        {showCurrentPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                       </button>
                     </div>
                   </div>
@@ -363,11 +477,7 @@ export default function SettingsPage() {
                         onClick={() => setShowNewPassword(!showNewPassword)}
                         className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                       >
-                        {showNewPassword ? (
-                          <EyeOff className="h-4 w-4" />
-                        ) : (
-                          <Eye className="h-4 w-4" />
-                        )}
+                        {showNewPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                       </button>
                     </div>
                     <p className="text-xs text-muted-foreground mt-1">
@@ -390,11 +500,7 @@ export default function SettingsPage() {
                         onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                         className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                       >
-                        {showConfirmPassword ? (
-                          <EyeOff className="h-4 w-4" />
-                        ) : (
-                          <Eye className="h-4 w-4" />
-                        )}
+                        {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                       </button>
                     </div>
                   </div>
