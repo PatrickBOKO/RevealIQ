@@ -268,7 +268,8 @@
       "Bash(sed *)",
       "Edit(hooks/*)",
       "Edit(components/dashboard/**)",
-      "Edit(app/organizations/**)"
+      "Edit(app/organizations/**)",
+      "Bash(git commit *)"
     ]
   }
 }
