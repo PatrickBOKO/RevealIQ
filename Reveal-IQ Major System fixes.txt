@@ -1,0 +1,961 @@
+Database operations are still not working, core functionalities aren't working neither. Bulk data import (Deals,Contacts,Organization) does not work as expected. 
+
+
+Bulk Data import errors:
+
+Erreurs:
+Row 1: Invalid `prisma.organization.findFirst()` invocation: Prisma Client could not locate the Query Engine for runtime "debian-openssl-1.1.x". This happened because Prisma Client was generated for "debian-openssl-1.0.x", but the actual deployment required "debian-openssl-1.1.x". Add "debian-openssl-1.1.x" to `binaryTargets` in the "schema.prisma" file and run `prisma generate` after saving it: generator client { provider = "prisma-client-js" binaryTargets = ["native", "linux-musl-arm64-openssl-3.0.x", "debian-openssl-1.1.x"] } The following locations have been searched: /home/xjagmwxs/nodevenv/reveal-iq/20/lib/node_modules/.prisma/client /home/xjagmwxs/nodevenv/reveal-iq/20/lib/node_modules/@prisma/client /tmp/prisma-engines /home/xjagmwxs/reveal-iq/prisma
+
+Also, imported data should always reflect correctly on the appropriate dashboard with the proper stats
+
+
+Workspace Creation Issues:
+
+During Workspace creation, the UI is too small and doesn't expand as it should; improve this for better UI /UX
+
+When clicking on Create -> 'Failed to create workspace'
+
+922-48372fedaee4f01f.js:1 
+ GET https://reveal-iq.h-networks.space/api/goals 500 (Internal Server Error)
+r	@	922-48372fedaee4f01f.js:1
+(anonymous)	@	459-ae73fa9882fab8e1.js:1
+(anonymous)	@	459-ae73fa9882fab8e1.js:1
+(anonymous)	@	459-ae73fa9882fab8e1.js:1
+z	@	459-ae73fa9882fab8e1.js:1
+layout-68d219f4ca28f4d7.js:1 
+ POST https://reveal-iq.h-networks.space/api/workspaces 500 (Internal Server Error)
+922-48372fedaee4f01f.js:1 
+ GET https://reveal-iq.h-networks.space/api/notifications 500 (Internal Server Error)
+922-48372fedaee4f01f.js:1 
+ GET https://reveal-iq.h-networks.space/api/goals 500 (Internal Server Error)
+922-48372fedaee4f01f.js:1 
+ GET https://reveal-iq.h-networks.space/api/notifications 500 (Internal Server Error)
+922-48372fedaee4f01f.js:1 
+ GET https://reveal-iq.h-networks.space/api/notifications 500 (Internal Server Error)
+922-48372fedaee4f01f.js:1 
+ GET https://reveal-iq.h-networks.space/api/goals 500 (Internal Server Error)
+922-48372fedaee4f01f.js:1 
+ GET https://reveal-iq.h-networks.space/api/goals 500 (Internal Server Error)
+922-48372fedaee4f01f.js:1 
+ GET https://reveal-iq.h-networks.space/api/goals 500 (Internal Server Error)
+922-48372fedaee4f01f.js:1 
+ GET https://reveal-iq.h-networks.space/api/notifications 500 (Internal Server Error)
+922-48372fedaee4f01f.js:1 
+ GET https://reveal-iq.h-networks.space/api/goals 500 (Internal Server Error)
+
+922-48372fedaee4f01f.js:1 
+ GET https://reveal-iq.h-networks.space/api/notifications 500 (Internal Server Error)
+922-48372fedaee4f01f.js:1 
+ GET https://reveal-iq.h-networks.space/api/notifications 500 (Internal Server Error)
+922-48372fedaee4f01f.js:1 
+ GET https://reveal-iq.h-networks.space/api/goals 500 (Internal Server Error)
+﻿
+Network tab:
+{"error":"Failed to fetch notifications"}
+Request URL
+https://reveal-iq.h-networks.space/api/notifications
+Request Method
+GET
+Status Code
+500 Internal Server Error
+Remote Address
+185.22.110.122:443
+Referrer Policy
+strict-origin-when-cross-origin
+:authority
+reveal-iq.h-networks.space
+:method
+GET
+:path
+/api/notifications
+:scheme
+https
+accept
+*/*
+accept-encoding
+gzip, deflate, br, zstd
+accept-language
+en-ZA,en-GB;q=0.9,en-US;q=0.8,en;q=0.7,fr;q=0.6
+cookie
+ls_smartpush=01; __Host-next-auth.csrf-token=ce1eae79d316a594c08582dfd55a4727235243aedf4c4819079313d86399728f%7C8023572e453843c2a7ff6638a54d71e3f368ecd4cac6f03b07dbf62df8ec01a1; __Secure-next-auth.callback-url=https%3A%2F%2Freveal-iq.h-networks.space; sbjs_migrations=1418474375998%3D1; sbjs_current_add=fd%3D2026-03-19%2012%3A46%3A06%7C%7C%7Cep%3Dhttps%3A%2F%2Fh-networks.space%2Fprojects%2F%7C%7C%7Crf%3Dhttps%3A%2F%2Fh-networks.space%2Fdigital-agency-2%2F; sbjs_first_add=fd%3D2026-03-19%2012%3A46%3A06%7C%7C%7Cep%3Dhttps%3A%2F%2Fh-networks.space%2Fprojects%2F%7C%7C%7Crf%3Dhttps%3A%2F%2Fh-networks.space%2Fdigital-agency-2%2F; sbjs_current=typ%3Dtypein%7C%7C%7Csrc%3D%28direct%29%7C%7C%7Cmdm%3D%28none%29%7C%7C%7Ccmp%3D%28none%29%7C%7C%7Ccnt%3D%28none%29%7C%7C%7Ctrm%3D%28none%29%7C%7C%7Cid%3D%28none%29%7C%7C%7Cplt%3D%28none%29%7C%7C%7Cfmt%3D%28none%29%7C%7C%7Ctct%3D%28none%29; sbjs_first=typ%3Dtypein%7C%7C%7Csrc%3D%28direct%29%7C%7C%7Cmdm%3D%28none%29%7C%7C%7Ccmp%3D%28none%29%7C%7C%7Ccnt%3D%28none%29%7C%7C%7Ctrm%3D%28none%29%7C%7C%7Cid%3D%28none%29%7C%7C%7Cplt%3D%28none%29%7C%7C%7Cfmt%3D%28none%29%7C%7C%7Ctct%3D%28none%29; _ga=GA1.1.1251467460.1773924367; sbjs_udata=vst%3D4%7C%7C%7Cuip%3D%28none%29%7C%7C%7Cuag%3DMozilla%2F5.0%20%28Windows%20NT%2010.0%3B%20Win64%3B%20x64%29%20AppleWebKit%2F537.36%20%28KHTML%2C%20like%20Gecko%29%20Chrome%2F146.0.0.0%20Safari%2F537.36; sbjs_session=pgs%3D1%7C%7C%7Ccpg%3Dhttps%3A%2F%2Fh-networks.space%2F; _ga_4VKL372SRT=GS2.1.s1773992595$o4$g1$t1773992626$j29$l0$h0; __Secure-next-auth.session-token=eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2R0NNIn0..xR7kol14Q8q8zrS5.H07sUe0hfkktakpJGqss_mF1jVhI1HBxtISAc4MPGlS9jl8fab4yHgC_88io4koemA1zRbUE3YQ6di6x-e1FuQlQGtcVZHW900Am6bhwDtY5g92-Qgsri0Uo6Jdnpv5sYooOfYg9gzFMVaTZqt7Lk6iyWZ5cZcZ-bIURETWaRr4fPhax8PkTCZoh48DAhURT5EWwB7noxHlXBYVPD78wGPI44ZIdVVDB1wSwwFA45xmS4mg.GYXFVOjgSO86Ihxp0XoDNw
+priority
+u=1, i
+referer
+https://reveal-iq.h-networks.space/dashboard
+sec-ch-ua
+"Chromium";v="146", "Not-A.Brand";v="24", "Google Chrome";v="146"
+sec-ch-ua-mobile
+?0
+sec-ch-ua-platform
+"Windows"
+sec-fetch-dest
+empty
+sec-fetch-mode
+cors
+sec-fetch-site
+same-origin
+user-agent
+Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36
+
+
+{"error":"Failed to fetch goals"}
+
+https://reveal-iq.h-networks.space/api/workspaces
+
+fetch("https://reveal-iq.h-networks.space/api/workspaces", {
+  "headers": {
+    "accept": "*/*",
+    "accept-language": "en-ZA,en-GB;q=0.9,en-US;q=0.8,en;q=0.7,fr;q=0.6",
+    "content-type": "application/json",
+    "priority": "u=1, i",
+    "sec-ch-ua": "\"Chromium\";v=\"146\", \"Not-A.Brand\";v=\"24\", \"Google Chrome\";v=\"146\"",
+    "sec-ch-ua-mobile": "?0",
+    "sec-ch-ua-platform": "\"Windows\"",
+    "sec-fetch-dest": "empty",
+    "sec-fetch-mode": "cors",
+    "sec-fetch-site": "same-origin"
+  },
+  "referrer": "https://reveal-iq.h-networks.space/dashboard",
+  "body": "{\"name\":\"TestTeam\",\"description\":\"Just a test\"}",
+  "method": "POST",
+  "mode": "cors",
+  "credentials": "include"
+});
+
+y @ https://reveal-iq.h-networks.space/_next/static/chunks/app/layout-68d219f4ca28f4d7.js:1
+b @ https://reveal-iq.h-networks.space/_next/static/chunks/922-48372fedaee4f01f.js:1
+a_ @ https://reveal-iq.h-networks.space/_next/static/chunks/17135203-6b51d9c8b992c37e.js:1
+aR @ https://reveal-iq.h-networks.space/_next/static/chunks/17135203-6b51d9c8b992c37e.js:1
+(anonymous) @ https://reveal-iq.h-networks.space/_next/static/chunks/17135203-6b51d9c8b992c37e.js:1
+sF @ https://reveal-iq.h-networks.space/_next/static/chunks/17135203-6b51d9c8b992c37e.js:1
+sM @ https://reveal-iq.h-networks.space/_next/static/chunks/17135203-6b51d9c8b992c37e.js:1
+(anonymous) @ https://reveal-iq.h-networks.space/_next/static/chunks/17135203-6b51d9c8b992c37e.js:1
+o4 @ https://reveal-iq.h-networks.space/_next/static/chunks/17135203-6b51d9c8b992c37e.js:1
+iV @ https://reveal-iq.h-networks.space/_next/static/chunks/17135203-6b51d9c8b992c37e.js:1
+sU @ https://reveal-iq.h-networks.space/_next/static/chunks/17135203-6b51d9c8b992c37e.js:1
+uR @ https://reveal-iq.h-networks.space/_next/static/chunks/17135203-6b51d9c8b992c37e.js:1
+uM @ https://reveal-iq.h-networks.space/_next/static/chunks/17135203-6b51d9c8b992c37e.js:1
+
+
+
+
+--
+Request URL
+https://reveal-iq.h-networks.space/api/workspaces
+Request Method
+POST
+Status Code
+500 Internal Server Error
+Remote Address
+185.22.110.122:443
+Referrer Policy
+strict-origin-when-cross-origin
+:authority
+reveal-iq.h-networks.space
+:method
+POST
+:path
+/api/workspaces
+:scheme
+https
+accept
+*/*
+accept-encoding
+gzip, deflate, br, zstd
+accept-language
+en-ZA,en-GB;q=0.9,en-US;q=0.8,en;q=0.7,fr;q=0.6
+content-length
+47
+content-type
+application/json
+cookie
+ls_smartpush=01; __Host-next-auth.csrf-token=ce1eae79d316a594c08582dfd55a4727235243aedf4c4819079313d86399728f%7C8023572e453843c2a7ff6638a54d71e3f368ecd4cac6f03b07dbf62df8ec01a1; __Secure-next-auth.callback-url=https%3A%2F%2Freveal-iq.h-networks.space; sbjs_migrations=1418474375998%3D1; sbjs_current_add=fd%3D2026-03-19%2012%3A46%3A06%7C%7C%7Cep%3Dhttps%3A%2F%2Fh-networks.space%2Fprojects%2F%7C%7C%7Crf%3Dhttps%3A%2F%2Fh-networks.space%2Fdigital-agency-2%2F; sbjs_first_add=fd%3D2026-03-19%2012%3A46%3A06%7C%7C%7Cep%3Dhttps%3A%2F%2Fh-networks.space%2Fprojects%2F%7C%7C%7Crf%3Dhttps%3A%2F%2Fh-networks.space%2Fdigital-agency-2%2F; sbjs_current=typ%3Dtypein%7C%7C%7Csrc%3D%28direct%29%7C%7C%7Cmdm%3D%28none%29%7C%7C%7Ccmp%3D%28none%29%7C%7C%7Ccnt%3D%28none%29%7C%7C%7Ctrm%3D%28none%29%7C%7C%7Cid%3D%28none%29%7C%7C%7Cplt%3D%28none%29%7C%7C%7Cfmt%3D%28none%29%7C%7C%7Ctct%3D%28none%29; sbjs_first=typ%3Dtypein%7C%7C%7Csrc%3D%28direct%29%7C%7C%7Cmdm%3D%28none%29%7C%7C%7Ccmp%3D%28none%29%7C%7C%7Ccnt%3D%28none%29%7C%7C%7Ctrm%3D%28none%29%7C%7C%7Cid%3D%28none%29%7C%7C%7Cplt%3D%28none%29%7C%7C%7Cfmt%3D%28none%29%7C%7C%7Ctct%3D%28none%29; _ga=GA1.1.1251467460.1773924367; sbjs_udata=vst%3D4%7C%7C%7Cuip%3D%28none%29%7C%7C%7Cuag%3DMozilla%2F5.0%20%28Windows%20NT%2010.0%3B%20Win64%3B%20x64%29%20AppleWebKit%2F537.36%20%28KHTML%2C%20like%20Gecko%29%20Chrome%2F146.0.0.0%20Safari%2F537.36; sbjs_session=pgs%3D1%7C%7C%7Ccpg%3Dhttps%3A%2F%2Fh-networks.space%2F; _ga_4VKL372SRT=GS2.1.s1773992595$o4$g1$t1773992626$j29$l0$h0; __Secure-next-auth.session-token=eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2R0NNIn0..xR7kol14Q8q8zrS5.H07sUe0hfkktakpJGqss_mF1jVhI1HBxtISAc4MPGlS9jl8fab4yHgC_88io4koemA1zRbUE3YQ6di6x-e1FuQlQGtcVZHW900Am6bhwDtY5g92-Qgsri0Uo6Jdnpv5sYooOfYg9gzFMVaTZqt7Lk6iyWZ5cZcZ-bIURETWaRr4fPhax8PkTCZoh48DAhURT5EWwB7noxHlXBYVPD78wGPI44ZIdVVDB1wSwwFA45xmS4mg.GYXFVOjgSO86Ihxp0XoDNw
+origin
+https://reveal-iq.h-networks.space
+priority
+u=1, i
+referer
+https://reveal-iq.h-networks.space/dashboard
+sec-ch-ua
+"Chromium";v="146", "Not-A.Brand";v="24", "Google Chrome";v="146"
+sec-ch-ua-mobile
+?0
+sec-ch-ua-platform
+"Windows"
+sec-fetch-dest
+empty
+sec-fetch-mode
+cors
+sec-fetch-site
+same-origin
+user-agent
+Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36
+
+
+
+In Settings:
+
+When updating user's info such as:
+Password : Getting 'Failed to update password'
+922-48372fedaee4f01f.js:1 
+ GET https://reveal-iq.h-networks.space/api/notifications 500 (Internal Server Error)
+r	@	922-48372fedaee4f01f.js:1
+(anonymous)	@	459-ae73fa9882fab8e1.js:1
+(anonymous)	@	459-ae73fa9882fab8e1.js:1
+(anonymous)	@	459-ae73fa9882fab8e1.js:1
+z	@	459-ae73fa9882fab8e1.js:1
+page-707fa1ca2af731c6.js:1 
+ PUT https://reveal-iq.h-networks.space/api/settings/password 500 (Internal Server Error)
+W	@	page-707fa1ca2af731c6.js:1
+a_	@	17135203-6b51d9c8b992c37e.js:1
+aR	@	17135203-6b51d9c8b992c37e.js:1
+(anonymous)	@	17135203-6b51d9c8b992c37e.js:1
+sF	@	17135203-6b51d9c8b992c37e.js:1
+sM	@	17135203-6b51d9c8b992c37e.js:1
+(anonymous)	@	17135203-6b51d9c8b992c37e.js:1
+o4	@	17135203-6b51d9c8b992c37e.js:1
+iV	@	17135203-6b51d9c8b992c37e.js:1
+sU	@	17135203-6b51d9c8b992c37e.js:1
+uR	@	17135203-6b51d9c8b992c37e.js:1
+uM	@	17135203-6b51d9c8b992c37e.js:1
+
+922-48372fedaee4f01f.js:1 
+ GET https://reveal-iq.h-networks.space/api/notifications 500 (Internal Server Error)
+
+--
+{"error":"Failed to fetch notifications"}
+Request URL
+https://reveal-iq.h-networks.space/api/notifications
+Request Method
+GET
+Status Code
+500 Internal Server Error
+Remote Address
+185.22.110.122:443
+Referrer Policy
+strict-origin-when-cross-origin
+alt-svc
+h3=":443"; ma=2592000, h3-29=":443"; ma=2592000, h3-Q050=":443"; ma=2592000, h3-Q046=":443"; ma=2592000, h3-Q043=":443"; ma=2592000, quic=":443"; ma=2592000; v="43,46"
+cache-control
+no-store, no-cache, must-revalidate, proxy-revalidate
+content-encoding
+gzip
+content-security-policy
+default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https:; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https:; frame-ancestors 'none'; form-action 'self';
+content-type
+application/json
+date
+Fri, 20 Mar 2026 08:11:57 GMT
+expires
+0
+permissions-policy
+camera=(), microphone=(), geolocation=()
+pragma
+no-cache
+referrer-policy
+strict-origin-when-cross-origin
+server
+LiteSpeed
+vary
+RSC,Next-Router-State-Tree,Next-Router-Prefetch,Accept-Encoding
+x-content-type-options
+nosniff
+x-dns-prefetch-control
+on
+x-frame-options
+DENY
+x-powered-by
+Phusion Passenger(R) 6.0.20
+x-tuned-by
+N0C
+x-xss-protection
+1; mode=block
+:authority
+reveal-iq.h-networks.space
+:method
+GET
+:path
+/api/notifications
+:scheme
+https
+accept
+*/*
+accept-encoding
+gzip, deflate, br, zstd
+accept-language
+en-ZA,en-GB;q=0.9,en-US;q=0.8,en;q=0.7,fr;q=0.6
+cookie
+ls_smartpush=01; __Host-next-auth.csrf-token=ce1eae79d316a594c08582dfd55a4727235243aedf4c4819079313d86399728f%7C8023572e453843c2a7ff6638a54d71e3f368ecd4cac6f03b07dbf62df8ec01a1; __Secure-next-auth.callback-url=https%3A%2F%2Freveal-iq.h-networks.space; sbjs_migrations=1418474375998%3D1; sbjs_current_add=fd%3D2026-03-19%2012%3A46%3A06%7C%7C%7Cep%3Dhttps%3A%2F%2Fh-networks.space%2Fprojects%2F%7C%7C%7Crf%3Dhttps%3A%2F%2Fh-networks.space%2Fdigital-agency-2%2F; sbjs_first_add=fd%3D2026-03-19%2012%3A46%3A06%7C%7C%7Cep%3Dhttps%3A%2F%2Fh-networks.space%2Fprojects%2F%7C%7C%7Crf%3Dhttps%3A%2F%2Fh-networks.space%2Fdigital-agency-2%2F; sbjs_current=typ%3Dtypein%7C%7C%7Csrc%3D%28direct%29%7C%7C%7Cmdm%3D%28none%29%7C%7C%7Ccmp%3D%28none%29%7C%7C%7Ccnt%3D%28none%29%7C%7C%7Ctrm%3D%28none%29%7C%7C%7Cid%3D%28none%29%7C%7C%7Cplt%3D%28none%29%7C%7C%7Cfmt%3D%28none%29%7C%7C%7Ctct%3D%28none%29; sbjs_first=typ%3Dtypein%7C%7C%7Csrc%3D%28direct%29%7C%7C%7Cmdm%3D%28none%29%7C%7C%7Ccmp%3D%28none%29%7C%7C%7Ccnt%3D%28none%29%7C%7C%7Ctrm%3D%28none%29%7C%7C%7Cid%3D%28none%29%7C%7C%7Cplt%3D%28none%29%7C%7C%7Cfmt%3D%28none%29%7C%7C%7Ctct%3D%28none%29; _ga=GA1.1.1251467460.1773924367; sbjs_udata=vst%3D4%7C%7C%7Cuip%3D%28none%29%7C%7C%7Cuag%3DMozilla%2F5.0%20%28Windows%20NT%2010.0%3B%20Win64%3B%20x64%29%20AppleWebKit%2F537.36%20%28KHTML%2C%20like%20Gecko%29%20Chrome%2F146.0.0.0%20Safari%2F537.36; sbjs_session=pgs%3D1%7C%7C%7Ccpg%3Dhttps%3A%2F%2Fh-networks.space%2F; _ga_4VKL372SRT=GS2.1.s1773992595$o4$g1$t1773992626$j29$l0$h0; __Secure-next-auth.session-token=eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2R0NNIn0..UqzDkMSDSefTeQwT.aZdXGNeipppNC_RyuaxGw6TGRMgkScnXdqDEo1GIM4EMWMfJ2IBF6bhwBm6jOGbezxqxykyDqqTtVJdZz_LDE7HcxrtuM37WOF_X46PksH_S47TL9gZbNR7SfI7lQryTGb04h-CKcHSrGNAqGDrXIRgjBk3KOu-5c70VdOihL4TEdiNXo5lPrS58GDS8pfWguxufH6tHIl_IcXMcmIPnnCIhm0oluCqrsWcWvMLwVudo9f4.zrM4yj4ve2vCZfOA2vaT-A
+priority
+u=1, i
+referer
+https://reveal-iq.h-networks.space/settings
+sec-ch-ua
+"Chromium";v="146", "Not-A.Brand";v="24", "Google Chrome";v="146"
+sec-ch-ua-mobile
+?0
+sec-ch-ua-platform
+"Windows"
+sec-fetch-dest
+empty
+sec-fetch-mode
+cors
+sec-fetch-site
+same-origin
+user-agent
+Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36
+MCP server
+CrUX data in performance trace summaries, a new --slim mode, specialized skills and experimental screen recording support.
+
+Preserve Console history edits
+Modify a previous command, browse for another one, and return to your draft without losing your work.
+
+Improved support for adopted stylesheets
+Adopted Style Sheets are now grouped under a dedicated #adopted-style-sheets node within the DOM tree in the Elements panel.
+
+--
+
+{"error":"Failed to update password"}
+Request URL
+https://reveal-iq.h-networks.space/api/settings/password
+Request Method
+PUT
+Status Code
+500 Internal Server Error
+Remote Address
+185.22.110.122:443
+Referrer Policy
+strict-origin-when-cross-origin
+alt-svc
+h3=":443"; ma=2592000, h3-29=":443"; ma=2592000, h3-Q050=":443"; ma=2592000, h3-Q046=":443"; ma=2592000, h3-Q043=":443"; ma=2592000, quic=":443"; ma=2592000; v="43,46"
+cache-control
+no-store, no-cache, must-revalidate, proxy-revalidate
+content-encoding
+gzip
+content-security-policy
+default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https:; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https:; frame-ancestors 'none'; form-action 'self';
+content-type
+application/json
+date
+Fri, 20 Mar 2026 08:11:57 GMT
+expires
+0
+permissions-policy
+camera=(), microphone=(), geolocation=()
+pragma
+no-cache
+referrer-policy
+strict-origin-when-cross-origin
+server
+LiteSpeed
+vary
+RSC,Next-Router-State-Tree,Next-Router-Prefetch,Accept-Encoding
+x-content-type-options
+nosniff
+x-dns-prefetch-control
+on
+x-frame-options
+DENY
+x-powered-by
+Phusion Passenger(R) 6.0.20
+x-tuned-by
+N0C
+x-xss-protection
+1; mode=block
+:authority
+reveal-iq.h-networks.space
+:method
+PUT
+:path
+/api/settings/password
+:scheme
+https
+accept
+*/*
+accept-encoding
+gzip, deflate, br, zstd
+accept-language
+en-ZA,en-GB;q=0.9,en-US;q=0.8,en;q=0.7,fr;q=0.6
+content-length
+63
+content-type
+application/json
+cookie
+ls_smartpush=01; __Host-next-auth.csrf-token=ce1eae79d316a594c08582dfd55a4727235243aedf4c4819079313d86399728f%7C8023572e453843c2a7ff6638a54d71e3f368ecd4cac6f03b07dbf62df8ec01a1; __Secure-next-auth.callback-url=https%3A%2F%2Freveal-iq.h-networks.space; sbjs_migrations=1418474375998%3D1; sbjs_current_add=fd%3D2026-03-19%2012%3A46%3A06%7C%7C%7Cep%3Dhttps%3A%2F%2Fh-networks.space%2Fprojects%2F%7C%7C%7Crf%3Dhttps%3A%2F%2Fh-networks.space%2Fdigital-agency-2%2F; sbjs_first_add=fd%3D2026-03-19%2012%3A46%3A06%7C%7C%7Cep%3Dhttps%3A%2F%2Fh-networks.space%2Fprojects%2F%7C%7C%7Crf%3Dhttps%3A%2F%2Fh-networks.space%2Fdigital-agency-2%2F; sbjs_current=typ%3Dtypein%7C%7C%7Csrc%3D%28direct%29%7C%7C%7Cmdm%3D%28none%29%7C%7C%7Ccmp%3D%28none%29%7C%7C%7Ccnt%3D%28none%29%7C%7C%7Ctrm%3D%28none%29%7C%7C%7Cid%3D%28none%29%7C%7C%7Cplt%3D%28none%29%7C%7C%7Cfmt%3D%28none%29%7C%7C%7Ctct%3D%28none%29; sbjs_first=typ%3Dtypein%7C%7C%7Csrc%3D%28direct%29%7C%7C%7Cmdm%3D%28none%29%7C%7C%7Ccmp%3D%28none%29%7C%7C%7Ccnt%3D%28none%29%7C%7C%7Ctrm%3D%28none%29%7C%7C%7Cid%3D%28none%29%7C%7C%7Cplt%3D%28none%29%7C%7C%7Cfmt%3D%28none%29%7C%7C%7Ctct%3D%28none%29; _ga=GA1.1.1251467460.1773924367; sbjs_udata=vst%3D4%7C%7C%7Cuip%3D%28none%29%7C%7C%7Cuag%3DMozilla%2F5.0%20%28Windows%20NT%2010.0%3B%20Win64%3B%20x64%29%20AppleWebKit%2F537.36%20%28KHTML%2C%20like%20Gecko%29%20Chrome%2F146.0.0.0%20Safari%2F537.36; sbjs_session=pgs%3D1%7C%7C%7Ccpg%3Dhttps%3A%2F%2Fh-networks.space%2F; _ga_4VKL372SRT=GS2.1.s1773992595$o4$g1$t1773992626$j29$l0$h0; __Secure-next-auth.session-token=eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2R0NNIn0..UqzDkMSDSefTeQwT.aZdXGNeipppNC_RyuaxGw6TGRMgkScnXdqDEo1GIM4EMWMfJ2IBF6bhwBm6jOGbezxqxykyDqqTtVJdZz_LDE7HcxrtuM37WOF_X46PksH_S47TL9gZbNR7SfI7lQryTGb04h-CKcHSrGNAqGDrXIRgjBk3KOu-5c70VdOihL4TEdiNXo5lPrS58GDS8pfWguxufH6tHIl_IcXMcmIPnnCIhm0oluCqrsWcWvMLwVudo9f4.zrM4yj4ve2vCZfOA2vaT-A
+origin
+https://reveal-iq.h-networks.space
+priority
+u=1, i
+referer
+https://reveal-iq.h-networks.space/settings
+sec-ch-ua
+"Chromium";v="146", "Not-A.Brand";v="24", "Google Chrome";v="146"
+sec-ch-ua-mobile
+?0
+sec-ch-ua-platform
+"Windows"
+sec-fetch-dest
+empty
+sec-fetch-mode
+cors
+sec-fetch-site
+same-origin
+user-agent
+Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36
+
+
+In the Administrator Settings:
+
+When creating a Discount, I get the error: 'Validation failed'
+
+922-48372fedaee4f01f.js:1  GET https://reveal-iq.h-networks.space/api/notifications 500 (Internal Server Error)
+r @ 922-48372fedaee4f01f.js:1
+(anonymous) @ 459-ae73fa9882fab8e1.js:1
+(anonymous) @ 459-ae73fa9882fab8e1.js:1
+(anonymous) @ 459-ae73fa9882fab8e1.js:1
+z @ 459-ae73fa9882fab8e1.js:1
+page-01eea32527d228d1.js:1  POST https://reveal-iq.h-networks.space/api/admin/discounts 400 (Bad Request)
+ej @ page-01eea32527d228d1.js:1
+a_ @ 17135203-6b51d9c8b992c37e.js:1
+aR @ 17135203-6b51d9c8b992c37e.js:1
+(anonymous) @ 17135203-6b51d9c8b992c37e.js:1
+sF @ 17135203-6b51d9c8b992c37e.js:1
+sM @ 17135203-6b51d9c8b992c37e.js:1
+(anonymous) @ 17135203-6b51d9c8b992c37e.js:1
+o4 @ 17135203-6b51d9c8b992c37e.js:1
+iV @ 17135203-6b51d9c8b992c37e.js:1
+sU @ 17135203-6b51d9c8b992c37e.js:1
+uR @ 17135203-6b51d9c8b992c37e.js:1
+uM @ 17135203-6b51d9c8b992c37e.js:1
+922-48372fedaee4f01f.js:1  GET https://reveal-iq.h-networks.space/api/notifications 500 (Internal Server Error)
+r @ 922-48372fedaee4f01f.js:1
+(anonymous) @ 459-ae73fa9882fab8e1.js:1
+(anonymous) @ 459-ae73fa9882fab8e1.js:1
+(anonymous) @ 459-ae73fa9882fab8e1.js:1
+e.isPaused.e.onErrorRetry.retryCount @ 459-ae73fa9882fab8e1.js:1
+setTimeout
+onErrorRetry @ 459-ae73fa9882fab8e1.js:1
+(anonymous) @ 459-ae73fa9882fab8e1.js:1
+await in (anonymous)
+(anonymous) @ 459-ae73fa9882fab8e1.js:1
+z @ 459-ae73fa9882fab8e1.js:1
+
+{"error":"Validation failed","code":"VALIDATION_ERROR","details":{"validUntil":["Invalid date format"]}}
+Request URL
+https://reveal-iq.h-networks.space/api/admin/discounts
+Request Method
+POST
+Status Code
+400 Bad Request
+Remote Address
+185.22.110.122:443
+Referrer Policy
+strict-origin-when-cross-origin
+alt-svc
+h3=":443"; ma=2592000, h3-29=":443"; ma=2592000, h3-Q050=":443"; ma=2592000, h3-Q046=":443"; ma=2592000, h3-Q043=":443"; ma=2592000, quic=":443"; ma=2592000; v="43,46"
+cache-control
+no-store, no-cache, must-revalidate, proxy-revalidate
+content-encoding
+gzip
+content-security-policy
+default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https:; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https:; frame-ancestors 'none'; form-action 'self';
+content-type
+application/json
+date
+Fri, 20 Mar 2026 08:15:51 GMT
+expires
+0
+permissions-policy
+camera=(), microphone=(), geolocation=()
+pragma
+no-cache
+referrer-policy
+strict-origin-when-cross-origin
+server
+LiteSpeed
+vary
+RSC,Next-Router-State-Tree,Next-Router-Prefetch,Accept-Encoding
+x-content-type-options
+nosniff
+x-dns-prefetch-control
+on
+x-frame-options
+DENY
+x-powered-by
+Phusion Passenger(R) 6.0.20
+x-tuned-by
+N0C
+x-xss-protection
+1; mode=block
+:authority
+reveal-iq.h-networks.space
+:method
+POST
+:path
+/api/admin/discounts
+:scheme
+https
+accept
+*/*
+accept-encoding
+gzip, deflate, br, zstd
+accept-language
+en-ZA,en-GB;q=0.9,en-US;q=0.8,en;q=0.7,fr;q=0.6
+content-length
+168
+content-type
+application/json
+cookie
+ls_smartpush=01; __Host-next-auth.csrf-token=ce1eae79d316a594c08582dfd55a4727235243aedf4c4819079313d86399728f%7C8023572e453843c2a7ff6638a54d71e3f368ecd4cac6f03b07dbf62df8ec01a1; __Secure-next-auth.callback-url=https%3A%2F%2Freveal-iq.h-networks.space; sbjs_migrations=1418474375998%3D1; sbjs_current_add=fd%3D2026-03-19%2012%3A46%3A06%7C%7C%7Cep%3Dhttps%3A%2F%2Fh-networks.space%2Fprojects%2F%7C%7C%7Crf%3Dhttps%3A%2F%2Fh-networks.space%2Fdigital-agency-2%2F; sbjs_first_add=fd%3D2026-03-19%2012%3A46%3A06%7C%7C%7Cep%3Dhttps%3A%2F%2Fh-networks.space%2Fprojects%2F%7C%7C%7Crf%3Dhttps%3A%2F%2Fh-networks.space%2Fdigital-agency-2%2F; sbjs_current=typ%3Dtypein%7C%7C%7Csrc%3D%28direct%29%7C%7C%7Cmdm%3D%28none%29%7C%7C%7Ccmp%3D%28none%29%7C%7C%7Ccnt%3D%28none%29%7C%7C%7Ctrm%3D%28none%29%7C%7C%7Cid%3D%28none%29%7C%7C%7Cplt%3D%28none%29%7C%7C%7Cfmt%3D%28none%29%7C%7C%7Ctct%3D%28none%29; sbjs_first=typ%3Dtypein%7C%7C%7Csrc%3D%28direct%29%7C%7C%7Cmdm%3D%28none%29%7C%7C%7Ccmp%3D%28none%29%7C%7C%7Ccnt%3D%28none%29%7C%7C%7Ctrm%3D%28none%29%7C%7C%7Cid%3D%28none%29%7C%7C%7Cplt%3D%28none%29%7C%7C%7Cfmt%3D%28none%29%7C%7C%7Ctct%3D%28none%29; _ga=GA1.1.1251467460.1773924367; sbjs_udata=vst%3D4%7C%7C%7Cuip%3D%28none%29%7C%7C%7Cuag%3DMozilla%2F5.0%20%28Windows%20NT%2010.0%3B%20Win64%3B%20x64%29%20AppleWebKit%2F537.36%20%28KHTML%2C%20like%20Gecko%29%20Chrome%2F146.0.0.0%20Safari%2F537.36; _ga_4VKL372SRT=GS2.1.s1773992595$o4$g1$t1773992626$j29$l0$h0; __Secure-next-auth.session-token=eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2R0NNIn0..UqzDkMSDSefTeQwT.aZdXGNeipppNC_RyuaxGw6TGRMgkScnXdqDEo1GIM4EMWMfJ2IBF6bhwBm6jOGbezxqxykyDqqTtVJdZz_LDE7HcxrtuM37WOF_X46PksH_S47TL9gZbNR7SfI7lQryTGb04h-CKcHSrGNAqGDrXIRgjBk3KOu-5c70VdOihL4TEdiNXo5lPrS58GDS8pfWguxufH6tHIl_IcXMcmIPnnCIhm0oluCqrsWcWvMLwVudo9f4.zrM4yj4ve2vCZfOA2vaT-A
+origin
+https://reveal-iq.h-networks.space
+priority
+u=1, i
+referer
+https://reveal-iq.h-networks.space/admin
+sec-ch-ua
+"Chromium";v="146", "Not-A.Brand";v="24", "Google Chrome";v="146"
+sec-ch-ua-mobile
+?0
+sec-ch-ua-platform
+"Windows"
+sec-fetch-dest
+empty
+sec-fetch-mode
+cors
+sec-fetch-site
+same-origin
+user-agent
+Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36
+
+
+When creating new accesses or New Users of the platform:
+
+Getting: Internal server error
+922-48372fedaee4f01f.js:1 
+ GET https://reveal-iq.h-networks.space/api/notifications 500 (Internal Server Error)
+922-48372fedaee4f01f.js:1 
+ GET https://reveal-iq.h-networks.space/api/notifications 500 (Internal Server Error)
+922-48372fedaee4f01f.js:1 
+ GET https://reveal-iq.h-networks.space/api/notifications 500 (Internal Server Error)
+
+page-01eea32527d228d1.js:1 
+ POST https://reveal-iq.h-networks.space/api/admin/users 500 (Internal Server Error)
+922-48372fedaee4f01f.js:1 
+ GET https://reveal-iq.h-networks.space/api/notifications 500 (Internal Server Error)
+﻿
+
+{"error":"Internal server error","code":"INTERNAL_ERROR"}
+
+Request URL
+https://reveal-iq.h-networks.space/api/admin/users
+Request Method
+POST
+Status Code
+500 Internal Server Error
+Remote Address
+185.22.110.122:443
+Referrer Policy
+strict-origin-when-cross-origin
+alt-svc
+h3=":443"; ma=2592000, h3-29=":443"; ma=2592000, h3-Q050=":443"; ma=2592000, h3-Q046=":443"; ma=2592000, h3-Q043=":443"; ma=2592000, quic=":443"; ma=2592000; v="43,46"
+cache-control
+no-store, no-cache, must-revalidate, proxy-revalidate
+content-encoding
+gzip
+content-security-policy
+default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https:; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https:; frame-ancestors 'none'; form-action 'self';
+content-type
+application/json
+date
+Fri, 20 Mar 2026 08:18:33 GMT
+expires
+0
+permissions-policy
+camera=(), microphone=(), geolocation=()
+pragma
+no-cache
+referrer-policy
+strict-origin-when-cross-origin
+server
+LiteSpeed
+vary
+RSC,Next-Router-State-Tree,Next-Router-Prefetch,Accept-Encoding
+x-content-type-options
+nosniff
+x-dns-prefetch-control
+on
+x-frame-options
+DENY
+x-powered-by
+Phusion Passenger(R) 6.0.20
+x-tuned-by
+N0C
+x-xss-protection
+1; mode=block
+:authority
+reveal-iq.h-networks.space
+:method
+POST
+:path
+/api/admin/users
+:scheme
+https
+accept
+*/*
+accept-encoding
+gzip, deflate, br, zstd
+accept-language
+en-ZA,en-GB;q=0.9,en-US;q=0.8,en;q=0.7,fr;q=0.6
+content-length
+94
+content-type
+application/json
+cookie
+ls_smartpush=01; __Host-next-auth.csrf-token=ce1eae79d316a594c08582dfd55a4727235243aedf4c4819079313d86399728f%7C8023572e453843c2a7ff6638a54d71e3f368ecd4cac6f03b07dbf62df8ec01a1; __Secure-next-auth.callback-url=https%3A%2F%2Freveal-iq.h-networks.space; sbjs_migrations=1418474375998%3D1; sbjs_current_add=fd%3D2026-03-19%2012%3A46%3A06%7C%7C%7Cep%3Dhttps%3A%2F%2Fh-networks.space%2Fprojects%2F%7C%7C%7Crf%3Dhttps%3A%2F%2Fh-networks.space%2Fdigital-agency-2%2F; sbjs_first_add=fd%3D2026-03-19%2012%3A46%3A06%7C%7C%7Cep%3Dhttps%3A%2F%2Fh-networks.space%2Fprojects%2F%7C%7C%7Crf%3Dhttps%3A%2F%2Fh-networks.space%2Fdigital-agency-2%2F; sbjs_current=typ%3Dtypein%7C%7C%7Csrc%3D%28direct%29%7C%7C%7Cmdm%3D%28none%29%7C%7C%7Ccmp%3D%28none%29%7C%7C%7Ccnt%3D%28none%29%7C%7C%7Ctrm%3D%28none%29%7C%7C%7Cid%3D%28none%29%7C%7C%7Cplt%3D%28none%29%7C%7C%7Cfmt%3D%28none%29%7C%7C%7Ctct%3D%28none%29; sbjs_first=typ%3Dtypein%7C%7C%7Csrc%3D%28direct%29%7C%7C%7Cmdm%3D%28none%29%7C%7C%7Ccmp%3D%28none%29%7C%7C%7Ccnt%3D%28none%29%7C%7C%7Ctrm%3D%28none%29%7C%7C%7Cid%3D%28none%29%7C%7C%7Cplt%3D%28none%29%7C%7C%7Cfmt%3D%28none%29%7C%7C%7Ctct%3D%28none%29; _ga=GA1.1.1251467460.1773924367; sbjs_udata=vst%3D4%7C%7C%7Cuip%3D%28none%29%7C%7C%7Cuag%3DMozilla%2F5.0%20%28Windows%20NT%2010.0%3B%20Win64%3B%20x64%29%20AppleWebKit%2F537.36%20%28KHTML%2C%20like%20Gecko%29%20Chrome%2F146.0.0.0%20Safari%2F537.36; _ga_4VKL372SRT=GS2.1.s1773992595$o4$g1$t1773992626$j29$l0$h0; __Secure-next-auth.session-token=eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2R0NNIn0..UqzDkMSDSefTeQwT.aZdXGNeipppNC_RyuaxGw6TGRMgkScnXdqDEo1GIM4EMWMfJ2IBF6bhwBm6jOGbezxqxykyDqqTtVJdZz_LDE7HcxrtuM37WOF_X46PksH_S47TL9gZbNR7SfI7lQryTGb04h-CKcHSrGNAqGDrXIRgjBk3KOu-5c70VdOihL4TEdiNXo5lPrS58GDS8pfWguxufH6tHIl_IcXMcmIPnnCIhm0oluCqrsWcWvMLwVudo9f4.zrM4yj4ve2vCZfOA2vaT-A
+origin
+https://reveal-iq.h-networks.space
+priority
+u=1, i
+referer
+https://reveal-iq.h-networks.space/admin
+sec-ch-ua
+"Chromium";v="146", "Not-A.Brand";v="24", "Google Chrome";v="146"
+sec-ch-ua-mobile
+?0
+sec-ch-ua-platform
+"Windows"
+sec-fetch-dest
+empty
+sec-fetch-mode
+cors
+sec-fetch-site
+same-origin
+user-agent
+Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36
+
+
+
+
+
+
+
+When trying to create a new Deal:
+
+Failed to save deal
+
+api/notifications:1  Failed to load resource: the server responded with a status of 500 ()Understand this error
+api/notifications:1  Failed to load resource: the server responded with a status of 500 ()Understand this error
+api/notifications:1  Failed to load resource: the server responded with a status of 500 ()Understand this error
+api/admin/users:1  Failed to load resource: the server responded with a status of 500 ()Understand this error
+api/notifications:1  Failed to load resource: the server responded with a status of 500 ()Understand this error
+api/notifications:1  Failed to load resource: the server responded with a status of 500 ()Understand this error
+api/notifications:1  Failed to load resource: the server responded with a status of 500 ()Understand this error
+api/notifications:1  Failed to load resource: the server responded with a status of 500 ()Understand this error
+api/notifications:1  Failed to load resource: the server responded with a status of 500 ()Understand this error
+api/notifications:1  Failed to load resource: the server responded with a status of 500 ()Understand this error
+api/notifications:1  Failed to load resource: the server responded with a status of 500 ()Understand this error
+api/admin/users:1  Failed to load resource: the server responded with a status of 500 ()Understand this error
+api/notifications:1  Failed to load resource: the server responded with a status of 500 ()Understand this error
+api/notifications:1  Failed to load resource: the server responded with a status of 500 ()Understand this error
+api/notifications:1  Failed to load resource: the server responded with a status of 500 ()Understand this error
+api/notifications:1  Failed to load resource: the server responded with a status of 500 ()Understand this error
+api/notifications:1  Failed to load resource: the server responded with a status of 500 ()Understand this error
+api/admin/subscriptions:1  Failed to load resource: the server responded with a status of 500 ()Understand this error
+api/admin/users:1  Failed to load resource: the server responded with a status of 500 ()Understand this error
+api/admin/stats:1  Failed to load resource: the server responded with a status of 500 ()Understand this error
+api/admin/discounts:1  Failed to load resource: the server responded with a status of 500 ()Understand this error
+798-0849fe6f83e908d7.js:5 Warning: Missing `Description` or `aria-describedby={undefined}` for {DialogContent}.
+(anonymous) @ 798-0849fe6f83e908d7.js:5
+aW @ 17135203-6b51d9c8b992c37e.js:1
+oe @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+or @ 17135203-6b51d9c8b992c37e.js:1
+ol @ 17135203-6b51d9c8b992c37e.js:1
+id @ 17135203-6b51d9c8b992c37e.js:1
+(anonymous) @ 17135203-6b51d9c8b992c37e.js:1
+is @ 17135203-6b51d9c8b992c37e.js:1
+nb @ 17135203-6b51d9c8b992c37e.js:1
+(anonymous) @ 17135203-6b51d9c8b992c37e.js:1
+is @ 17135203-6b51d9c8b992c37e.js:1
+o1 @ 17135203-6b51d9c8b992c37e.js:1
+oZ @ 17135203-6b51d9c8b992c37e.js:1
+T @ 872-563ea226d80ef7a2.js:1Understand this warning
+api/notifications:1  Failed to load resource: the server responded with a status of 500 ()Understand this error
+api/notifications:1  Failed to load resource: the server responded with a status of 500 ()Understand this error
+api/dashboard/charts:1  Failed to load resource: the server responded with a status of 500 ()Understand this error
+api/dashboard/metrics:1  Failed to load resource: the server responded with a status of 500 ()Understand this error
+api/dashboard/followups:1  Failed to load resource: the server responded with a status of 500 ()Understand this error
+api/goals:1  Failed to load resource: the server responded with a status of 500 ()Understand this error
+api/contacts:1  Failed to load resource: the server responded with a status of 500 ()Understand this error
+api/organizations:1  Failed to load resource: the server responded with a status of 500 ()Understand this error
+api/organizations:1  Failed to load resource: the server responded with a status of 500 ()Understand this error
+api/followups?view=all:1  Failed to load resource: the server responded with a status of 500 ()Understand this error
+api/deals?status=Open:1  Failed to load resource: the server responded with a status of 500 ()Understand this error
+api/payments:1  Failed to load resource: the server responded with a status of 500 ()Understand this error
+api/admin/stats:1  Failed to load resource: the server responded with a status of 500 ()Understand this error
+api/admin/users:1  Failed to load resource: the server responded with a status of 500 ()Understand this error
+api/admin/subscriptions:1  Failed to load resource: the server responded with a status of 500 ()Understand this error
+api/admin/discounts:1  Failed to load resource: the server responded with a status of 500 ()Understand this error
+api/payments:1  Failed to load resource: the server responded with a status of 500 ()Understand this error
+api/notifications:1  Failed to load resource: the server responded with a status of 500 ()Understand this error
+api/notifications:1  Failed to load resource: the server responded with a status of 500 ()Understand this error
+api/deals?status=Open:1  Failed to load resource: the server responded with a status of 500 ()Understand this error
+api/followups?view=all:1  Failed to load resource: the server responded with a status of 500 ()Understand this error
+api/organizations:1  Failed to load resource: the server responded with a status of 500 ()Understand this error
+api/contacts:1  Failed to load resource: the server responded with a status of 500 ()Understand this error
+api/deals?sortBy=updatedAt&sortOrder=desc:1  Failed to load resource: the server responded with a status of 500 ()Understand this error
+798-0849fe6f83e908d7.js:5 Warning: Missing `Description` or `aria-describedby={undefined}` for {DialogContent}.
+(anonymous) @ 798-0849fe6f83e908d7.js:5Understand this warning
+api/notifications:1  Failed to load resource: the server responded with a status of 500 ()Understand this error
+api/deals:1  Failed to load resource: the server responded with a status of 400 ()Understand this error
+798-0849fe6f83e908d7.js:5 Warning: Missing `Description` or `aria-describedby={undefined}` for {DialogContent}.
+(anonymous) @ 798-0849fe6f83e908d7.js:5Understand this warning
+api/notifications:1  Failed to load resource: the server responded with a status of 500 ()
+
+
+
+
+Network tab:
+Request URL
+https://reveal-iq.h-networks.space/api/deals
+Request Method
+POST
+Status Code
+400 Bad Request
+Remote Address
+185.22.110.122:443
+Referrer Policy
+strict-origin-when-cross-origin
+alt-svc
+h3=":443"; ma=2592000, h3-29=":443"; ma=2592000, h3-Q050=":443"; ma=2592000, h3-Q046=":443"; ma=2592000, h3-Q043=":443"; ma=2592000, quic=":443"; ma=2592000; v="43,46"
+cache-control
+no-store, no-cache, must-revalidate, proxy-revalidate
+content-encoding
+gzip
+content-security-policy
+default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https:; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https:; frame-ancestors 'none'; form-action 'self';
+content-type
+application/json
+date
+Fri, 20 Mar 2026 08:21:21 GMT
+expires
+0
+permissions-policy
+camera=(), microphone=(), geolocation=()
+pragma
+no-cache
+referrer-policy
+strict-origin-when-cross-origin
+server
+LiteSpeed
+vary
+RSC,Next-Router-State-Tree,Next-Router-Prefetch,Accept-Encoding
+x-content-type-options
+nosniff
+x-dns-prefetch-control
+on
+x-frame-options
+DENY
+x-powered-by
+Phusion Passenger(R) 6.0.20
+x-tuned-by
+N0C
+x-xss-protection
+1; mode=block
+:authority
+reveal-iq.h-networks.space
+:method
+POST
+:path
+/api/deals
+:scheme
+https
+accept
+*/*
+accept-encoding
+gzip, deflate, br, zstd
+accept-language
+en-ZA,en-GB;q=0.9,en-US;q=0.8,en;q=0.7,fr;q=0.6
+content-length
+166
+content-type
+application/json
+cookie
+ls_smartpush=01; __Host-next-auth.csrf-token=ce1eae79d316a594c08582dfd55a4727235243aedf4c4819079313d86399728f%7C8023572e453843c2a7ff6638a54d71e3f368ecd4cac6f03b07dbf62df8ec01a1; __Secure-next-auth.callback-url=https%3A%2F%2Freveal-iq.h-networks.space; sbjs_migrations=1418474375998%3D1; sbjs_current_add=fd%3D2026-03-19%2012%3A46%3A06%7C%7C%7Cep%3Dhttps%3A%2F%2Fh-networks.space%2Fprojects%2F%7C%7C%7Crf%3Dhttps%3A%2F%2Fh-networks.space%2Fdigital-agency-2%2F; sbjs_first_add=fd%3D2026-03-19%2012%3A46%3A06%7C%7C%7Cep%3Dhttps%3A%2F%2Fh-networks.space%2Fprojects%2F%7C%7C%7Crf%3Dhttps%3A%2F%2Fh-networks.space%2Fdigital-agency-2%2F; sbjs_current=typ%3Dtypein%7C%7C%7Csrc%3D%28direct%29%7C%7C%7Cmdm%3D%28none%29%7C%7C%7Ccmp%3D%28none%29%7C%7C%7Ccnt%3D%28none%29%7C%7C%7Ctrm%3D%28none%29%7C%7C%7Cid%3D%28none%29%7C%7C%7Cplt%3D%28none%29%7C%7C%7Cfmt%3D%28none%29%7C%7C%7Ctct%3D%28none%29; sbjs_first=typ%3Dtypein%7C%7C%7Csrc%3D%28direct%29%7C%7C%7Cmdm%3D%28none%29%7C%7C%7Ccmp%3D%28none%29%7C%7C%7Ccnt%3D%28none%29%7C%7C%7Ctrm%3D%28none%29%7C%7C%7Cid%3D%28none%29%7C%7C%7Cplt%3D%28none%29%7C%7C%7Cfmt%3D%28none%29%7C%7C%7Ctct%3D%28none%29; _ga=GA1.1.1251467460.1773924367; sbjs_udata=vst%3D4%7C%7C%7Cuip%3D%28none%29%7C%7C%7Cuag%3DMozilla%2F5.0%20%28Windows%20NT%2010.0%3B%20Win64%3B%20x64%29%20AppleWebKit%2F537.36%20%28KHTML%2C%20like%20Gecko%29%20Chrome%2F146.0.0.0%20Safari%2F537.36; _ga_4VKL372SRT=GS2.1.s1773992595$o4$g1$t1773992626$j29$l0$h0; __Secure-next-auth.session-token=eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2R0NNIn0..jzRC9dPpGv8OZSjI.rPWREy4h6RAxAZKYtXrmBzrsToIiXGGXqOOzJrWAaf3HRxUk7kzzDo596C9S4DhvZZo-5pak0r_rxhyWH_lBJdvHYlfesuICkFEbU94EGgKuiAfJnFeUWMUVpQ8GR4D7QHYx1eThU6qpGRGIXMYA2GJlRSh1fVLOGSpfTOHkA1KwyG4gVOdRRM-ONv-9XUX80EQi14UtBW64plaILrq-Z-_AlPJneB5pnurdEBfCctYPB_k.11bvgiiSx_NSUj8GMOXKqQ
+origin
+https://reveal-iq.h-networks.space
+priority
+u=1, i
+referer
+https://reveal-iq.h-networks.space/pipeline
+sec-ch-ua
+"Chromium";v="146", "Not-A.Brand";v="24", "Google Chrome";v="146"
+sec-ch-ua-mobile
+?0
+sec-ch-ua-platform
+"Windows"
+sec-fetch-dest
+empty
+sec-fetch-mode
+cors
+sec-fetch-site
+same-origin
+user-agent
+Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36

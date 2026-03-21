@@ -12,7 +12,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { type, data, mapping } = await request.json();
+    const { type, data, mapping, workspaceId } = await request.json();
     const userId = (session.user as any).id;
 
     if (!type || !data || !mapping) {
@@ -34,13 +34,14 @@ export async function POST(request: Request) {
               size: row[mapping.size] || null,
               annualRevenue: row[mapping.annualRevenue] ? parseFloat(row[mapping.annualRevenue].replace(/[^0-9.]/g, '')) : null,
               ownerId: userId,
+              workspaceId: workspaceId || null,
             },
           });
         } else if (type === 'contacts') {
           let organizationId = null;
           if (mapping.organization && row[mapping.organization]) {
             const org = await prisma.organization.findFirst({
-              where: { companyName: { contains: row[mapping.organization], mode: 'insensitive' } },
+              where: { companyName: { contains: row[mapping.organization], mode: 'insensitive' }, ownerId: userId },
             });
             organizationId = org?.id || null;
           }
@@ -55,6 +56,7 @@ export async function POST(request: Request) {
               notes: row[mapping.notes] || null,
               organizationId,
               ownerId: userId,
+              workspaceId: workspaceId || null,
             },
           });
         } else if (type === 'deals') {
@@ -63,14 +65,14 @@ export async function POST(request: Request) {
 
           if (mapping.organization && row[mapping.organization]) {
             const org = await prisma.organization.findFirst({
-              where: { companyName: { contains: row[mapping.organization], mode: 'insensitive' } },
+              where: { companyName: { contains: row[mapping.organization], mode: 'insensitive' }, ownerId: userId },
             });
             organizationId = org?.id || null;
           }
 
           if (mapping.contact && row[mapping.contact]) {
             const contact = await prisma.contact.findFirst({
-              where: { name: { contains: row[mapping.contact], mode: 'insensitive' } },
+              where: { name: { contains: row[mapping.contact], mode: 'insensitive' }, ownerId: userId },
             });
             contactId = contact?.id || null;
           }
@@ -90,6 +92,7 @@ export async function POST(request: Request) {
               organizationId,
               contactId,
               ownerId: userId,
+              workspaceId: workspaceId || null,
               stage,
               status,
               value: row[mapping.value] ? parseFloat(row[mapping.value].replace(/[^0-9.]/g, '')) : 0,

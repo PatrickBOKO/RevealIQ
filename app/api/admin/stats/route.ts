@@ -1,55 +1,72 @@
 export const dynamic = 'force-dynamic';
 
 import { NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth-options';
 import { prisma } from '@/lib/prisma';
-
-async function isAdmin(session: any) {
-  if (!session?.user) return false;
-  const user = await prisma.user.findUnique({ where: { id: (session.user as any).id }, select: { role: true } });
-  return user?.role === 'admin' || user?.role === 'superadmin';
-}
+import { requireAdmin, errorResponses } from '@/lib/security/auth';
 
 export async function GET() {
   try {
-    const session = await getServerSession(authOptions);
-    if (!(await isAdmin(session))) {
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-    }
+    // Require admin role
+    const auth = await requireAdmin();
+    if (!auth.success) return auth.response;
 
-    const [totalUsers, totalDeals, totalContacts, totalOrganizations, activeSubscriptions, totalRevenue] = await Promise.all([
+    // Get statistics with proper error handling
+    const [totalUsers, subscriptions, payments] = await Promise.all([
       prisma.user.count(),
-      prisma.deal.count(),
-      prisma.contact.count(),
-      prisma.organization.count(),
-      prisma.subscription.count({ where: { status: 'active' } }),
-      prisma.payment.aggregate({ where: { status: 'completed' }, _sum: { amount: true } }),
+      prisma.subscription.findMany({
+        where: { status: 'active' }
+      }),
+      prisma.payment.findMany({
+        where: { status: 'completed' }
+      })
     ]);
 
-    const recentUsers = await prisma.user.findMany({
-      take: 5,
-      orderBy: { createdAt: 'desc' },
-      select: { id: true, name: true, email: true, role: true, createdAt: true },
+    // Calculate active users based on recent activity (users with recent subscriptions)
+    const recentSubscriptions = await prisma.subscription.findMany({
+      where: {
+        status: 'active',
+        updatedAt: {
+          gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)
+        }
+      }
     });
+    const activeUsers = recentSubscriptions.length;
 
-    const usersByRole = await prisma.user.groupBy({
-      by: ['role'],
-      _count: { role: true },
-    });
+    // Calculate revenue
+    const totalRevenue = payments.reduce(
+      (sum, payment: any) => sum + (parseFloat(payment.amount?.toString() || '0')),
+      0
+    );
+
+    // Calculate monthly revenue
+    const startOfMonth = new Date();
+    startOfMonth.setDate(1);
+    startOfMonth.setHours(0, 0, 0, 0);
+
+    const monthlyPayments = payments.filter(
+      (payment: any) => new Date(payment.createdAt) >= startOfMonth
+    );
+
+    const monthlyRevenue = monthlyPayments.reduce(
+      (sum, payment: any) => sum + (parseFloat(payment.amount?.toString() || '0')),
+      0
+    );
+
+    // Calculate conversion rate
+    const conversionRate = totalUsers > 0 
+      ? Math.round((subscriptions.length / totalUsers) * 100 * 10) / 10 
+      : 0;
 
     return NextResponse.json({
       totalUsers,
-      totalDeals,
-      totalContacts,
-      totalOrganizations,
-      activeSubscriptions,
-      totalRevenue: totalRevenue._sum.amount?.toString() || '0',
-      recentUsers,
-      usersByRole: usersByRole.map((r) => ({ role: r.role, count: r._count.role })),
+      activeUsers,
+      totalRevenue: Math.round(totalRevenue * 100) / 100,
+      monthlyRevenue: Math.round(monthlyRevenue * 100) / 100,
+      activeSubscriptions: subscriptions.length,
+      conversionRate
     });
   } catch (error) {
     console.error('Error fetching admin stats:', error);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    return errorResponses.internalError();
   }
 }

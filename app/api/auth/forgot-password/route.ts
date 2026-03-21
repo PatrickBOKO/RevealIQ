@@ -3,6 +3,7 @@ export const dynamic = 'force-dynamic';
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import crypto from 'crypto';
+import { sendEmail } from '@/lib/email';
 
 async function sendPasswordResetEmail(email: string, name: string, resetLink: string) {
   try {
@@ -48,23 +49,14 @@ async function sendPasswordResetEmail(email: string, name: string, resetLink: st
       </html>
     `;
 
-    const response = await fetch('https://medici-holding.abacus.ai/api/sendNotificationEmail', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${process.env.ABACUSAI_API_KEY}`,
-      },
-      body: JSON.stringify({
-        webapp_deployment_id: process.env.WEB_APP_ID,
-        notification_id: process.env.NOTIF_ID_PASSWORD_RESET,
-        email: email,
-        subject: 'Reset Your RevealIQ Password',
-        html_body: htmlContent,
-      }),
+    const result = await sendEmail({
+      to: email,
+      subject: 'Reset Your RevealIQ Password',
+      html: htmlContent,
     });
 
-    if (!response.ok) {
-      console.error('Failed to send password reset email:', await response.text());
+    if (!result) {
+      console.error('Failed to send password reset email to:', email);
       return false;
     }
 

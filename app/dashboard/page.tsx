@@ -64,11 +64,11 @@ export default function DashboardPage() {
       });
 
       if (res.ok) {
-        toast.success(t('followups.logFollowup') + ' ✓');
+        toast.success(t('pipeline.followupLogged'));
         fetchData();
       }
     } catch (error) {
-      toast.error(t('errors.generic'));
+      toast.error(t('errors.failedToLogFollowup'));
     }
   };
 
@@ -76,7 +76,10 @@ export default function DashboardPage() {
     return (
       <MainLayout title={t('dashboard.title')} subtitle={t('dashboard.subtitle')}>
         <div className="flex items-center justify-center h-64">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600" />
+          <div className="flex flex-col items-center gap-3">
+            <div className="animate-spin rounded-full h-8 w-8 border-2 border-indigo-600 border-t-transparent" />
+            <p className="text-sm text-gray-500">{t('common.loading')}</p>
+          </div>
         </div>
       </MainLayout>
     );
@@ -84,9 +87,9 @@ export default function DashboardPage() {
 
   return (
     <MainLayout title={t('dashboard.title')} subtitle={t('dashboard.subtitle')}>
-      <div className="space-y-6">
-        {/* KPI Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div className="space-y-4 md:space-y-6">
+        {/* Primary KPI Cards */}
+        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
           <KpiCard
             title={t('dashboard.pipelineValue')}
             value={metrics?.totalPipelineValue ?? 0}
@@ -118,7 +121,7 @@ export default function DashboardPage() {
         </div>
 
         {/* Secondary KPIs */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
           <KpiCard
             title={t('dashboard.dealsWon')}
             value={metrics?.dealsWon ?? 0}
@@ -147,16 +150,26 @@ export default function DashboardPage() {
         </div>
 
         {/* Charts Row */}
-        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 sm:gap-6">
-          <RevenueChart data={chartData?.monthlyRevenue ?? []} />
-          <PipelineChart data={chartData?.pipelineByStage ?? []} />
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
+          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 md:p-6">
+            <RevenueChart data={chartData?.monthlyRevenue ?? []} />
+          </div>
+          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 md:p-6">
+            <PipelineChart data={chartData?.pipelineByStage ?? []} />
+          </div>
         </div>
 
         {/* Bottom Row */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
-          <SourceChart data={chartData?.dealsBySource ?? []} />
-          <GoalProgress />
-          <FollowupList deals={followups} onLogFollowup={handleLogFollowup} />
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 md:p-6">
+            <SourceChart data={chartData?.dealsBySource ?? []} />
+          </div>
+          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 md:p-6">
+            <GoalProgress />
+          </div>
+          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 md:p-6 md:col-span-2 lg:col-span-1">
+            <FollowupList deals={followups} onLogFollowup={handleLogFollowup} />
+          </div>
         </div>
       </div>
     </MainLayout>

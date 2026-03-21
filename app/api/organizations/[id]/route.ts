@@ -34,7 +34,7 @@ export async function GET(
     return NextResponse.json({
       ...organization,
       annualRevenue: organization.annualRevenue?.toString() ?? null,
-      deals: organization.deals?.map(deal => ({
+      deals: organization.deals?.map((deal: any) => ({
         ...deal,
         value: deal.value?.toString() ?? '0',
       })) ?? [],

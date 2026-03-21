@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -15,13 +15,14 @@ interface DealFormProps {
   onClose: () => void;
   deal?: Deal | null;
   onSave: () => void;
+  workspaceId?: string | null;
 }
 
 const STAGES = ['Lead', 'Qualified', 'Demo', 'Proposal', 'Closed Won', 'Closed Lost'];
 const PRIORITIES = ['High', 'Medium', 'Low'];
 const SOURCES = ['Referral', 'LinkedIn', 'Website', 'Email', 'Cold Call', 'Partner', 'Conference', 'Social Media', 'Networking'];
 
-export default function DealForm({ open, onClose, deal, onSave }: DealFormProps) {
+export default function DealForm({ open, onClose, deal, onSave, workspaceId }: DealFormProps) {
   const { t } = useTranslation();
   const [loading, setLoading] = useState(false);
   const [organizations, setOrganizations] = useState<Organization[]>([]);
@@ -95,7 +96,7 @@ export default function DealForm({ open, onClose, deal, onSave }: DealFormProps)
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.name) {
-      toast.error(t('pipeline.dealName') + ' ' + t('common.required').toLowerCase());
+      toast.error('Deal name is required');
       return;
     }
 
@@ -114,18 +115,19 @@ export default function DealForm({ open, onClose, deal, onSave }: DealFormProps)
           probability: parseInt(form.probability) || 10,
           organizationId: form.organizationId || null,
           contactId: form.contactId || null,
+          ...(!deal && workspaceId ? { workspaceId } : {}),
         }),
       });
 
       if (res.ok) {
-        toast.success(deal ? t('pipeline.editDeal') + ' ✓' : t('pipeline.newDeal') + ' ✓');
+        toast.success(deal ? 'Deal updated!' : 'Deal created!');
         onSave();
         onClose();
       } else {
-        toast.error(t('errors.generic'));
+        toast.error('Failed to save deal');
       }
     } catch (error) {
-      toast.error(t('errors.generic'));
+      toast.error('Something went wrong');
     } finally {
       setLoading(false);
     }
@@ -133,12 +135,12 @@ export default function DealForm({ open, onClose, deal, onSave }: DealFormProps)
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto" aria-describedby={undefined}>
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{deal ? t('pipeline.editDeal') : t('pipeline.newDeal')}</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 gap-4">
             <div className="col-span-2 space-y-2">
               <label className="text-sm font-medium text-gray-700">{t('pipeline.dealName')} *</label>
               <Input
@@ -159,7 +161,7 @@ export default function DealForm({ open, onClose, deal, onSave }: DealFormProps)
                   <SelectValue placeholder={t('pipeline.organization')} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="__none__">{t('common.none')}</SelectItem>
+                  <SelectItem value="__none__">None</SelectItem>
                   {organizations.map((org) => (
                     <SelectItem key={org.id} value={org.id}>
                       {org.companyName}
@@ -256,15 +258,11 @@ export default function DealForm({ open, onClose, deal, onSave }: DealFormProps)
 
             <div className="space-y-2">
               <label className="text-sm font-medium text-gray-700">{t('pipeline.source')}</label>
-              <Select
-                value={form.source || '__none__'}
-                onValueChange={(v) => setForm({ ...form, source: v === '__none__' ? '' : v })}
-              >
+              <Select value={form.source} onValueChange={(v) => setForm({ ...form, source: v })}>
                 <SelectTrigger>
                   <SelectValue placeholder={t('pipeline.source')} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="__none__">{t('common.none')}</SelectItem>
                   {SOURCES.map((source) => (
                     <SelectItem key={source} value={source}>
                       {source}

@@ -26,11 +26,7 @@ interface SearchResult {
   }>;
 }
 
-interface GlobalSearchProps {
-  onClose?: () => void;
-}
-
-export default function GlobalSearch({ onClose }: GlobalSearchProps) {
+export default function GlobalSearch() {
   const router = useRouter();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<SearchResult | null>(null);
@@ -81,7 +77,7 @@ export default function GlobalSearch({ onClose }: GlobalSearchProps) {
   const handleSelect = (type: 'deal' | 'contact' | 'organization', id: string) => {
     setIsOpen(false);
     setQuery('');
-    onClose?.();
+    
     if (type === 'deal') {
       router.push(`/pipeline?deal=${id}`);
     } else if (type === 'contact') {
@@ -108,7 +104,7 @@ export default function GlobalSearch({ onClose }: GlobalSearchProps) {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onFocus={() => results && setIsOpen(true)}
-          className="w-full md:w-72 lg:w-80 pl-10 pr-8 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+          className="w-80 pl-10 pr-8 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
         />
         {query && (
           <button

@@ -6,15 +6,15 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useTranslation } from '@/contexts/language-context';
 import { TrendingUp, Lock, Eye, EyeOff, CheckCircle, XCircle, ArrowLeft } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { useTranslation } from '@/contexts/language-context';
 
 function ResetPasswordContent() {
   const searchParams = useSearchParams();
   const token = searchParams?.get('token');
   const { t } = useTranslation();
-  
+
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -30,7 +30,7 @@ function ResetPasswordContent() {
       validateToken();
     } else {
       setValidatingToken(false);
-      setError(t('auth.invalidOrMissingToken'));
+      setError('Invalid or missing reset token');
     }
   }, [token]);
 
@@ -41,10 +41,10 @@ function ResetPasswordContent() {
         setTokenValid(true);
       } else {
         const data = await res.json();
-        setError(data.error || t('auth.invalidResetToken'));
+        setError(data.error || 'Invalid or expired reset link');
       }
     } catch (err) {
-      setError(t('auth.invalidResetToken'));
+      setError('Failed to validate reset link');
     } finally {
       setValidatingToken(false);
     }
@@ -54,12 +54,12 @@ function ResetPasswordContent() {
     e.preventDefault();
 
     if (password !== confirmPassword) {
-      toast.error(t('auth.passwordsDoNotMatch'));
+      toast.error(t('errors.passwordsDoNotMatch'));
       return;
     }
 
     if (password.length < 8) {
-      toast.error(t('auth.passwordMinLength'));
+      toast.error(t('errors.passwordTooShort'));
       return;
     }
 
@@ -75,10 +75,10 @@ function ResetPasswordContent() {
         setSuccess(true);
       } else {
         const data = await res.json();
-        toast.error(data.error || t('auth.failedToResetPassword'));
+        toast.error(data.error || t('errors.failedToResetPassword'));
       }
     } catch (error) {
-      toast.error(t('auth.failedToResetPassword'));
+      toast.error(t('errors.failedToResetPassword'));
     } finally {
       setLoading(false);
     }
@@ -88,9 +88,9 @@ function ResetPasswordContent() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 px-4">
         <div className="w-full max-w-md">
-          <div className="bg-white rounded-2xl shadow-2xl p-5 sm:p-8 text-center">
+          <div className="bg-white rounded-2xl shadow-2xl p-8 text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-            <p className="text-gray-600">{t('auth.validatingResetLink')}</p>
+            <p className="text-gray-600">Validating reset link...</p>
           </div>
         </div>
       </div>
@@ -101,20 +101,20 @@ function ResetPasswordContent() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 px-4">
         <div className="w-full max-w-md">
-          <div className="bg-white rounded-2xl shadow-2xl p-5 sm:p-8 text-center">
+          <div className="bg-white rounded-2xl shadow-2xl p-8 text-center">
             <div className="w-16 h-16 mx-auto bg-red-100 rounded-full flex items-center justify-center mb-6">
               <XCircle className="w-8 h-8 text-red-600" />
             </div>
-            <h1 className="text-2xl font-bold text-gray-900 mb-2">{t('auth.invalidResetLink')}</h1>
+            <h1 className="text-2xl font-bold text-gray-900 mb-2">Invalid Reset Link</h1>
             <p className="text-gray-600 mb-6">{error}</p>
             <div className="space-y-3">
               <Link href="/forgot-password">
-                <Button className="w-full">{t('auth.requestNewResetLink')}</Button>
+                <Button className="w-full">Request New Reset Link</Button>
               </Link>
               <Link href="/login">
                 <Button variant="outline" className="w-full">
                   <ArrowLeft className="w-4 h-4 mr-2" />
-                  {t('auth.backToSignIn')}
+                  Back to Sign In
                 </Button>
               </Link>
             </div>
@@ -128,16 +128,16 @@ function ResetPasswordContent() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 px-4">
         <div className="w-full max-w-md">
-          <div className="bg-white rounded-2xl shadow-2xl p-5 sm:p-8 text-center">
+          <div className="bg-white rounded-2xl shadow-2xl p-8 text-center">
             <div className="w-16 h-16 mx-auto bg-green-100 rounded-full flex items-center justify-center mb-6">
               <CheckCircle className="w-8 h-8 text-green-600" />
             </div>
-            <h1 className="text-2xl font-bold text-gray-900 mb-2">{t('auth.passwordResetSuccessTitle')}</h1>
+            <h1 className="text-2xl font-bold text-gray-900 mb-2">Password Reset Successful</h1>
             <p className="text-gray-600 mb-6">
-              {t('auth.passwordResetSuccessMessage')}
+              Your password has been reset successfully. You can now sign in with your new password.
             </p>
             <Link href="/login">
-              <Button className="w-full">{t('auth.signIn')}</Button>
+              <Button className="w-full">Sign In</Button>
             </Link>
           </div>
         </div>
@@ -148,7 +148,7 @@ function ResetPasswordContent() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 px-4">
       <div className="w-full max-w-md">
-        <div className="bg-white rounded-2xl shadow-2xl p-5 sm:p-8">
+        <div className="bg-white rounded-2xl shadow-2xl p-8">
           {/* Logo */}
           <div className="flex items-center justify-center gap-3 mb-8">
             <div className="w-12 h-12 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center">
@@ -158,15 +158,15 @@ function ResetPasswordContent() {
           </div>
 
           <div className="text-center mb-8">
-            <h1 className="text-2xl font-bold text-gray-900">{t('auth.resetYourPassword')}</h1>
+            <h1 className="text-2xl font-bold text-gray-900">Reset your password</h1>
             <p className="text-gray-600 mt-2">
-              {t('auth.enterNewPassword')}
+              Enter your new password below.
             </p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <Label htmlFor="password">{t('auth.newPassword')}</Label>
+              <Label htmlFor="password">New Password</Label>
               <div className="relative mt-1">
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
                 <Input
@@ -186,11 +186,11 @@ function ResetPasswordContent() {
                   {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                 </button>
               </div>
-              <p className="text-xs text-gray-500 mt-1">{t('auth.mustBeAtLeast8')}</p>
+              <p className="text-xs text-gray-500 mt-1">Must be at least 8 characters</p>
             </div>
 
             <div>
-              <Label htmlFor="confirmPassword">{t('auth.confirmNewPassword')}</Label>
+              <Label htmlFor="confirmPassword">Confirm New Password</Label>
               <div className="relative mt-1">
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
                 <Input
@@ -213,7 +213,7 @@ function ResetPasswordContent() {
             </div>
 
             <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? t('auth.resetting') : t('auth.resetPassword')}
+              {loading ? 'Resetting...' : 'Reset Password'}
             </Button>
           </form>
 
@@ -223,7 +223,7 @@ function ResetPasswordContent() {
               className="text-sm text-primary hover:underline inline-flex items-center gap-1"
             >
               <ArrowLeft className="w-4 h-4" />
-              {t('auth.backToSignIn')}
+              Back to Sign In
             </Link>
           </div>
         </div>
@@ -237,7 +237,7 @@ export default function ResetPasswordPage() {
     <Suspense fallback={
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 px-4">
         <div className="w-full max-w-md">
-          <div className="bg-white rounded-2xl shadow-2xl p-5 sm:p-8 text-center">
+          <div className="bg-white rounded-2xl shadow-2xl p-8 text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
             <p className="text-gray-600">Loading...</p>
           </div>

@@ -130,3 +130,51 @@ export async function DELETE(
     return NextResponse.json({ error: 'Failed to remove member' }, { status: 500 });
   }
 }
+
+export async function PATCH(
+  request: Request,
+  { params }: { params: { id: string } }
+) {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const membership = await prisma.workspaceMember.findUnique({
+      where: { workspaceId_userId: { workspaceId: params.id, userId: session.user.id } },
+    });
+
+    if (!membership || !['owner', 'admin'].includes(membership.role)) {
+      return NextResponse.json({ error: 'Access denied' }, { status: 403 });
+    }
+
+    const body = await request.json();
+    const { userId, role } = body;
+
+    if (!userId || !role) {
+      return NextResponse.json({ error: 'userId and role are required' }, { status: 400 });
+    }
+
+    const validRoles = ['admin', 'member', 'viewer'];
+    if (!validRoles.includes(role)) {
+      return NextResponse.json({ error: 'Invalid role' }, { status: 400 });
+    }
+
+    const workspace = await prisma.workspace.findUnique({ where: { id: params.id } });
+    if (workspace?.ownerId === userId) {
+      return NextResponse.json({ error: 'Cannot change owner role' }, { status: 400 });
+    }
+
+    const updated = await prisma.workspaceMember.update({
+      where: { workspaceId_userId: { workspaceId: params.id, userId } },
+      data: { role },
+      include: { user: { select: { id: true, name: true, email: true } } },
+    });
+
+    return NextResponse.json(updated);
+  } catch (error) {
+    console.error('Error updating member role:', error);
+    return NextResponse.json({ error: 'Failed to update member role' }, { status: 500 });
+  }
+}

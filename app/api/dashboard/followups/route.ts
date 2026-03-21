@@ -12,6 +12,7 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
+    const userId = (session.user as any).id;
     const { searchParams } = new URL(request.url);
     const view = searchParams.get('view') || 'all';
     const workspaceId = searchParams.get('workspaceId');
@@ -24,17 +25,13 @@ export async function GET(request: Request) {
     const sevenDaysAgo = new Date();
     sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
 
-    // Build where clause
+    // Build where clause with owner or workspace scoping
     const where: any = {
+      ...(workspaceId ? { workspaceId } : { ownerId: userId }),
       status: 'Open',
       stage: { notIn: ['Closed Won', 'Closed Lost'] },
       lastContactDate: { lt: sevenDaysAgo },
     };
-
-    // Add workspace filter if provided
-    if (workspaceId) {
-      where.workspaceId = workspaceId;
-    }
 
     // Get all deals that need follow-up (last contact > 7 days and not closed)
     const deals = await prisma.deal.findMany({
@@ -47,7 +44,7 @@ export async function GET(request: Request) {
       orderBy: { lastContactDate: 'asc' },
     });
 
-    const serializedDeals = deals.map(deal => ({
+    const serializedDeals = deals.map((deal: any) => ({
       ...deal,
       value: deal.value?.toString() ?? '0',
       daysOverdue: Math.floor(
@@ -61,12 +58,12 @@ export async function GET(request: Request) {
       const fourteenDaysAgo = new Date();
       fourteenDaysAgo.setDate(fourteenDaysAgo.getDate() - 14);
       filteredDeals = serializedDeals.filter(
-        d => new Date(d.lastContactDate) <= fourteenDaysAgo
+        (d: any) => new Date(d.lastContactDate) <= fourteenDaysAgo
       );
     } else if (view === 'week') {
-      filteredDeals = serializedDeals.filter(d => d.daysOverdue <= 14);
+      filteredDeals = serializedDeals.filter((d: any) => d.daysOverdue <= 14);
     } else if (view === 'overdue') {
-      filteredDeals = serializedDeals.filter(d => d.daysOverdue > 14);
+      filteredDeals = serializedDeals.filter((d: any) => d.daysOverdue > 14);
     }
 
     return NextResponse.json(filteredDeals);

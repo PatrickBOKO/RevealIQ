@@ -63,9 +63,9 @@ export async function GET(request: Request) {
     });
 
     return NextResponse.json({
-      deals: deals.map((d) => ({ ...d, value: d.value.toString() })),
+      deals: deals.map((d: any) => ({ ...d, value: d.value.toString() })),
       contacts,
-      organizations: organizations.map((o) => ({
+      organizations: organizations.map((o: any) => ({
         ...o,
         annualRevenue: o.annualRevenue?.toString() || null,
       })),

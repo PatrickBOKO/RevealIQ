@@ -14,12 +14,36 @@ interface KpiCardProps {
 }
 
 const colorClasses = {
-  indigo: 'bg-indigo-50 text-indigo-600',
-  green: 'bg-green-50 text-green-600',
-  orange: 'bg-orange-50 text-orange-600',
-  purple: 'bg-purple-50 text-purple-600',
-  blue: 'bg-blue-50 text-blue-600',
-  red: 'bg-red-50 text-red-600',
+  indigo: {
+    bg: 'bg-gradient-to-br from-indigo-50 to-indigo-100/50',
+    icon: 'text-indigo-600',
+    glow: 'shadow-indigo-500/10',
+  },
+  green: {
+    bg: 'bg-gradient-to-br from-emerald-50 to-emerald-100/50',
+    icon: 'text-emerald-600',
+    glow: 'shadow-emerald-500/10',
+  },
+  orange: {
+    bg: 'bg-gradient-to-br from-orange-50 to-amber-100/50',
+    icon: 'text-orange-600',
+    glow: 'shadow-orange-500/10',
+  },
+  purple: {
+    bg: 'bg-gradient-to-br from-purple-50 to-purple-100/50',
+    icon: 'text-purple-600',
+    glow: 'shadow-purple-500/10',
+  },
+  blue: {
+    bg: 'bg-gradient-to-br from-blue-50 to-blue-100/50',
+    icon: 'text-blue-600',
+    glow: 'shadow-blue-500/10',
+  },
+  red: {
+    bg: 'bg-gradient-to-br from-red-50 to-rose-100/50',
+    icon: 'text-red-600',
+    glow: 'shadow-red-500/10',
+  },
 };
 
 export default function KpiCard({ title, value, format = 'number', icon: Icon, trend, color }: KpiCardProps) {
@@ -73,28 +97,42 @@ export default function KpiCard({ title, value, format = 'number', icon: Icon, t
     return Math.round(val).toLocaleString();
   };
 
+  const colors = colorClasses[color];
+
   return (
     <div
       ref={ref}
-      className="bg-white rounded-xl p-3 sm:p-5 shadow-sm hover:shadow-md transition-shadow duration-300"
+      className={cn(
+        'bg-white rounded-2xl p-4 md:p-6 shadow-sm border border-gray-100',
+        'hover:shadow-lg hover:shadow-gray-200/50 transition-all duration-300',
+        'hover:-translate-y-0.5'
+      )}
     >
-      <div className="flex items-start justify-between gap-2">
-        <div className="space-y-0.5 sm:space-y-1 min-w-0">
-          <p className="text-xs sm:text-sm font-medium text-gray-500 truncate">{title}</p>
-          <p className="text-lg sm:text-2xl font-bold text-gray-900 animate-count-up">
+      <div className="flex items-start justify-between gap-3">
+        <div className="space-y-1 min-w-0 flex-1">
+          <p className="text-xs md:text-sm font-medium text-gray-500 truncate">{title}</p>
+          <p className="text-xl md:text-2xl lg:text-3xl font-bold text-gray-900 truncate">
             {formatValue(displayValue)}
           </p>
           {trend && (
-            <p className={cn(
-              'text-xs sm:text-sm font-medium',
-              trend.isPositive ? 'text-green-600' : 'text-red-600'
+            <div className={cn(
+              'inline-flex items-center gap-1 text-xs md:text-sm font-semibold px-2 py-0.5 rounded-full',
+              trend.isPositive 
+                ? 'bg-emerald-50 text-emerald-700' 
+                : 'bg-red-50 text-red-700'
             )}>
-              {trend.isPositive ? '↑' : '↓'} {trend.value}%
-            </p>
+              <span>{trend.isPositive ? '↑' : '↓'}</span>
+              <span>{trend.value}%</span>
+            </div>
           )}
         </div>
-        <div className={cn('p-2 sm:p-3 rounded-xl flex-shrink-0', colorClasses[color])}>
-          <Icon className="w-4 h-4 sm:w-6 sm:h-6" />
+        <div className={cn(
+          'p-2.5 md:p-3 rounded-xl flex-shrink-0',
+          colors.bg,
+          'shadow-lg',
+          colors.glow
+        )}>
+          <Icon className={cn('w-5 h-5 md:w-6 md:h-6', colors.icon)} />
         </div>
       </div>
     </div>

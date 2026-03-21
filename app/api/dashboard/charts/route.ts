@@ -12,14 +12,12 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
+    const userId = (session.user as any).id;
     const { searchParams } = new URL(request.url);
     const workspaceId = searchParams.get('workspaceId');
 
-    // Build where clause for workspace filtering
-    const where: any = {};
-    if (workspaceId) {
-      where.workspaceId = workspaceId;
-    }
+    // Build where clause for workspace or owner filtering
+    const where: any = workspaceId ? { workspaceId } : { ownerId: userId };
 
     const deals = await prisma.deal.findMany({ where });
 
@@ -34,24 +32,24 @@ export async function GET(request: Request) {
 
       // Actual revenue (won deals in this month)
       const revenue = deals
-        .filter(d => {
+        .filter((d: any) => {
           const dealDate = new Date(d.updatedAt);
           return d.status === 'Won' && 
                  dealDate >= date && 
                  dealDate <= monthEnd;
         })
-        .reduce((sum, d) => sum + Number(d.value || 0), 0);
+        .reduce((sum: number, d: any) => sum + Number(d.value || 0), 0);
 
       // Forecast for future months
       const forecast = i === 0 || i > 0 ? deals
-        .filter(d => {
+        .filter((d: any) => {
           const closeDate = d.expectedClose ? new Date(d.expectedClose) : null;
           return d.status === 'Open' && 
                  closeDate && 
                  closeDate >= date && 
                  closeDate <= monthEnd;
         })
-        .reduce((sum, d) => sum + (Number(d.value || 0) * (d.probability || 0) / 100), 0)
+        .reduce((sum: number, d: any) => sum + (Number(d.value || 0) * (d.probability || 0) / 100), 0)
         : 0;
 
       monthlyRevenue.push({
@@ -64,17 +62,17 @@ export async function GET(request: Request) {
     // Pipeline by stage
     const stages = ['Lead', 'Qualified', 'Demo', 'Proposal', 'Closed Won', 'Closed Lost'];
     const pipelineByStage = stages.map(stage => {
-      const stageDeals = deals.filter(d => d.stage === stage);
+      const stageDeals = deals.filter((d: any) => d.stage === stage);
       return {
         stage,
         count: stageDeals.length,
-        value: stageDeals.reduce((sum, d) => sum + Number(d.value || 0), 0),
+        value: stageDeals.reduce((sum: number, d: any) => sum + Number(d.value || 0), 0),
       };
     });
 
     // Deals by source
     const sources: Record<string, number> = {};
-    deals.forEach(d => {
+    deals.forEach((d: any) => {
       const source = d.source || 'Unknown';
       sources[source] = (sources[source] || 0) + 1;
     });

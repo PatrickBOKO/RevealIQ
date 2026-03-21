@@ -1,96 +1,93 @@
 export const dynamic = 'force-dynamic';
 
 import { NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth-options';
 import { prisma } from '@/lib/prisma';
-
-async function isAdmin(session: any) {
-  if (!session?.user) return false;
-  const user = await prisma.user.findUnique({ where: { id: (session.user as any).id }, select: { role: true } });
-  return user?.role === 'admin' || user?.role === 'superadmin';
-}
+import { requireAdmin, errorResponses } from '@/lib/security/auth';
+import { createDiscountSchema } from '@/lib/security/validation';
+import { sanitizeString } from '@/lib/security/sanitize';
 
 export async function GET() {
   try {
-    const session = await getServerSession(authOptions);
-    if (!(await isAdmin(session))) {
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-    }
+    // Require admin role
+    const auth = await requireAdmin();
+    if (!auth.success) return auth.response;
 
     const discounts = await prisma.discount.findMany({
-      orderBy: { createdAt: 'desc' },
-      include: { _count: { select: { subscriptions: true } } },
+      orderBy: { createdAt: 'desc' }
     });
 
-    return NextResponse.json(discounts.map((d) => ({
-      ...d,
-      value: d.value.toString(),
-      usageCount: d._count.subscriptions,
-    })));
+    // Serialize Decimal values
+    const serializedDiscounts = discounts.map((discount: any) => ({
+      ...discount,
+      value: discount.value?.toString() ?? '0',
+    }));
+
+    return NextResponse.json(serializedDiscounts);
   } catch (error) {
     console.error('Error fetching discounts:', error);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    return errorResponses.internalError();
   }
 }
 
 export async function POST(request: Request) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!(await isAdmin(session))) {
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    // Require admin role
+    const auth = await requireAdmin();
+    if (!auth.success) return auth.response;
+
+    // Parse request body
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return errorResponses.badRequest('Invalid JSON body');
     }
 
-    const data = await request.json();
-    const userId = (session!.user as any).id;
-
-    if (!data.code || !data.value) {
-      return NextResponse.json({ error: 'Code and value are required' }, { status: 400 });
+    // Validate input
+    const validation = createDiscountSchema.safeParse(body);
+    if (!validation.success) {
+      return errorResponses.validationError(
+        validation.error.flatten().fieldErrors as Record<string, string[]>
+      );
     }
 
-    const existing = await prisma.discount.findUnique({ where: { code: data.code.toUpperCase() } });
-    if (existing) {
-      return NextResponse.json({ error: 'Discount code already exists' }, { status: 409 });
-    }
+    const { code, type, value, description, maxUses, validUntil, active, minPlanLevel } = validation.data;
 
-    const discount = await prisma.discount.create({
-      data: {
-        code: data.code.toUpperCase(),
-        description: data.description || null,
-        type: data.type || 'percentage',
-        value: parseFloat(data.value),
-        currency: data.currency || null,
-        maxUses: data.maxUses ? parseInt(data.maxUses) : null,
-        minPlanLevel: data.minPlanLevel || null,
-        validFrom: data.validFrom ? new Date(data.validFrom) : new Date(),
-        validUntil: data.validUntil ? new Date(data.validUntil) : null,
-        active: data.active !== false,
-        createdBy: userId,
-      },
+    // Check for existing code
+    const existing = await prisma.discount.findUnique({
+      where: { code: code.toUpperCase() }
     });
 
-    return NextResponse.json({ ...discount, value: discount.value.toString() });
-  } catch (error) {
-    console.error('Error creating discount:', error);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
-  }
-}
-
-export async function DELETE(request: Request) {
-  try {
-    const session = await getServerSession(authOptions);
-    if (!(await isAdmin(session))) {
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    if (existing) {
+      return errorResponses.badRequest('Discount code already exists');
     }
 
-    const { searchParams } = new URL(request.url);
-    const id = searchParams.get('id');
-    if (!id) return NextResponse.json({ error: 'id is required' }, { status: 400 });
+    // Validate percentage doesn't exceed 100
+    if (type === 'percentage' && (value as number) > 100) {
+      return errorResponses.badRequest('Percentage discount cannot exceed 100%');
+    }
 
-    await prisma.discount.delete({ where: { id } });
-    return NextResponse.json({ success: true });
+    // Create discount
+    const discount = await prisma.discount.create({
+      data: {
+        code: code.toUpperCase(),
+        type,
+        value,
+        description: description ? sanitizeString(description) : null,
+        maxUses: maxUses || null,
+        validUntil: validUntil ? new Date(validUntil) : null,
+        active: active ?? true,
+        minPlanLevel: minPlanLevel || null,
+        createdById: auth.user.id,
+      }
+    });
+
+    return NextResponse.json({
+      ...discount,
+      value: discount.value?.toString() ?? '0',
+    }, { status: 201 });
   } catch (error) {
-    console.error('Error deleting discount:', error);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    console.error('Error creating discount:', error);
+    return errorResponses.internalError();
   }
 }

@@ -35,7 +35,7 @@ export async function GET() {
         ...subscription,
         amount: subscription.amount.toString(),
       } : null,
-      payments: payments.map((p) => ({
+      payments: payments.map((p: any) => ({
         ...p,
         amount: p.amount.toString(),
       })),
@@ -57,7 +57,7 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json();
-    const { planId, billingCycle = 'monthly', currency = 'ZAR' } = body as { planId: PlanId; billingCycle: 'monthly' | 'yearly'; currency?: string };
+    const { planId, billingCycle = 'monthly' } = body as { planId: PlanId; billingCycle: 'monthly' | 'yearly' };
 
     // Validate plan
     const plan = SUBSCRIPTION_PLANS[planId];
@@ -67,7 +67,7 @@ export async function POST(request: Request) {
 
     // Check if PayFast is configured
     if (!isPayFastConfigured()) {
-      return NextResponse.json({
+      return NextResponse.json({ 
         error: 'Payment gateway not configured',
         message: 'PayFast credentials are not set. Please add PAYFAST_MERCHANT_ID, PAYFAST_MERCHANT_KEY to .env file.',
       }, { status: 503 });
@@ -91,7 +91,7 @@ export async function POST(request: Request) {
         plan: planId,
         status: 'pending',
         amount: amount,
-        currency: currency,
+        currency: 'ZAR',
         billingCycle,
       },
     });
@@ -102,7 +102,7 @@ export async function POST(request: Request) {
         userId: session.user.id,
         subscriptionId: subscription.id,
         amount: amount,
-        currency: currency,
+        currency: 'ZAR',
         status: 'pending',
         paymentGateway: 'payfast',
         description: `${plan.name} Plan - ${billingCycle === 'yearly' ? 'Annual' : 'Monthly'} Subscription`,

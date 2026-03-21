@@ -1,16 +1,17 @@
 export const dynamic = 'force-dynamic';
 
 import { NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth-options';
 import { prisma } from '@/lib/prisma';
+import { requireAuth, errorResponses } from '@/lib/security/auth';
+import { createContactSchema } from '@/lib/security/validation';
+import { sanitizeForStorage, sanitizeEmail, sanitizePhone } from '@/lib/security/sanitize';
+import { checkPlanLimit } from '@/lib/plans';
 
 export async function GET(request: Request) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+    // Require authentication
+    const auth = await requireAuth();
+    if (!auth.success) return auth.response;
 
     const { searchParams } = new URL(request.url);
     const search = searchParams.get('search');
@@ -25,11 +26,14 @@ export async function GET(request: Request) {
     }
 
     if (organizationId) where.organizationId = organizationId;
+    
     if (search) {
+      // Sanitize search input
+      const sanitizedSearch = sanitizeForStorage(search);
       where.OR = [
-        { name: { contains: search, mode: 'insensitive' } },
-        { email: { contains: search, mode: 'insensitive' } },
-        { organization: { companyName: { contains: search, mode: 'insensitive' } } },
+        { name: { contains: sanitizedSearch, mode: 'insensitive' } },
+        { email: { contains: sanitizedSearch, mode: 'insensitive' } },
+        { organization: { companyName: { contains: sanitizedSearch, mode: 'insensitive' } } },
       ];
     }
 
@@ -46,31 +50,55 @@ export async function GET(request: Request) {
     return NextResponse.json(contacts);
   } catch (error) {
     console.error('Error fetching contacts:', error);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    return errorResponses.internalError();
   }
 }
 
 export async function POST(request: Request) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    // Require authentication
+    const auth = await requireAuth();
+    if (!auth.success) return auth.response;
+
+    // Parse request body
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return errorResponses.badRequest('Invalid JSON body');
     }
 
-    const data = await request.json();
-    const userId = (session.user as any).id;
+    // Validate input
+    const validation = createContactSchema.safeParse(body);
+    if (!validation.success) {
+      return errorResponses.validationError(
+        validation.error.flatten().fieldErrors as Record<string, string[]>
+      );
+    }
 
+    const data = validation.data;
+
+    // Check plan limits
+    const currentCount = await prisma.contact.count({ where: { ownerId: auth.user.id } });
+    const limitCheck = await checkPlanLimit(auth.user.id, 'contacts', currentCount);
+    if (!limitCheck.allowed) {
+      return errorResponses.badRequest(
+        `You have reached the maximum of ${limitCheck.limit} contacts on your ${limitCheck.plan} plan. Please upgrade to add more.`
+      );
+    }
+
+    // Create contact with sanitized data
     const contact = await prisma.contact.create({
       data: {
-        name: data.name,
-        email: data.email || null,
-        phone: data.phone || null,
-        whatsapp: data.whatsapp || null,
-        position: data.position || null,
-        notes: data.notes || null,
+        name: sanitizeForStorage(data.name) as string,
+        email: data.email ? sanitizeEmail(data.email) : null,
+        phone: data.phone ? sanitizePhone(data.phone) : null,
+        whatsapp: data.whatsapp ? sanitizePhone(data.whatsapp) : null,
+        position: data.position ? sanitizeForStorage(data.position) : null,
+        notes: data.notes ? sanitizeForStorage(data.notes) : null,
         organizationId: data.organizationId || null,
         workspaceId: data.workspaceId || null,
-        ownerId: userId,
+        ownerId: auth.user.id,
       },
       include: {
         organization: true,
@@ -79,9 +107,9 @@ export async function POST(request: Request) {
       },
     });
 
-    return NextResponse.json(contact);
+    return NextResponse.json(contact, { status: 201 });
   } catch (error) {
     console.error('Error creating contact:', error);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    return errorResponses.internalError();
   }
 }

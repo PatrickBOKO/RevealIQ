@@ -1,16 +1,20 @@
 export const dynamic = 'force-dynamic';
 
 import { NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth-options';
 import { prisma } from '@/lib/prisma';
+import { requireAuth, errorResponses } from '@/lib/security/auth';
+import { createDealSchema } from '@/lib/security/validation';
+import { sanitizeForStorage } from '@/lib/security/sanitize';
+import { checkPlanLimit } from '@/lib/plans';
+
+// Valid sort fields to prevent injection
+const VALID_SORT_FIELDS = ['createdAt', 'updatedAt', 'name', 'value', 'expectedClose', 'stage', 'priority'];
 
 export async function GET(request: Request) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+    // Require authentication
+    const auth = await requireAuth();
+    if (!auth.success) return auth.response;
 
     const { searchParams } = new URL(request.url);
     const stage = searchParams.get('stage');
@@ -18,8 +22,13 @@ export async function GET(request: Request) {
     const priority = searchParams.get('priority');
     const search = searchParams.get('search');
     const workspaceId = searchParams.get('workspaceId');
-    const sortBy = searchParams.get('sortBy') || 'updatedAt';
-    const sortOrder = searchParams.get('sortOrder') || 'desc';
+    let sortBy = searchParams.get('sortBy') || 'updatedAt';
+    const sortOrder = searchParams.get('sortOrder') === 'asc' ? 'asc' : 'desc';
+
+    // Validate sort field
+    if (!VALID_SORT_FIELDS.includes(sortBy)) {
+      sortBy = 'updatedAt';
+    }
 
     const where: any = {};
 
@@ -31,11 +40,14 @@ export async function GET(request: Request) {
     if (stage && stage !== 'all') where.stage = stage;
     if (status && status !== 'all') where.status = status;
     if (priority && priority !== 'all') where.priority = priority;
+    
     if (search) {
+      // Sanitize search input
+      const sanitizedSearch = sanitizeForStorage(search);
       where.OR = [
-        { name: { contains: search, mode: 'insensitive' } },
-        { organization: { companyName: { contains: search, mode: 'insensitive' } } },
-        { contact: { name: { contains: search, mode: 'insensitive' } } },
+        { name: { contains: sanitizedSearch, mode: 'insensitive' } },
+        { organization: { companyName: { contains: sanitizedSearch, mode: 'insensitive' } } },
+        { contact: { name: { contains: sanitizedSearch, mode: 'insensitive' } } },
       ];
     }
 
@@ -50,7 +62,8 @@ export async function GET(request: Request) {
       orderBy: { [sortBy]: sortOrder },
     });
 
-    const serializedDeals = deals.map(deal => ({
+    // Serialize Decimal values
+    const serializedDeals = deals.map((deal: any) => ({
       ...deal,
       value: deal.value?.toString() ?? '0',
     }));
@@ -58,35 +71,59 @@ export async function GET(request: Request) {
     return NextResponse.json(serializedDeals);
   } catch (error) {
     console.error('Error fetching deals:', error);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    return errorResponses.internalError();
   }
 }
 
 export async function POST(request: Request) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    // Require authentication
+    const auth = await requireAuth();
+    if (!auth.success) return auth.response;
+
+    // Parse request body
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return errorResponses.badRequest('Invalid JSON body');
     }
 
-    const data = await request.json();
-    const userId = (session.user as any).id;
+    // Validate input
+    const validation = createDealSchema.safeParse(body);
+    if (!validation.success) {
+      return errorResponses.validationError(
+        validation.error.flatten().fieldErrors as Record<string, string[]>
+      );
+    }
 
+    const data = validation.data;
+
+    // Check plan limits
+    const currentCount = await prisma.deal.count({ where: { ownerId: auth.user.id } });
+    const limitCheck = await checkPlanLimit(auth.user.id, 'deals', currentCount);
+    if (!limitCheck.allowed) {
+      return errorResponses.badRequest(
+        `You have reached the maximum of ${limitCheck.limit} deals on your ${limitCheck.plan} plan. Please upgrade to add more.`
+      );
+    }
+
+    // Create deal with sanitized data
     const deal = await prisma.deal.create({
       data: {
-        name: data.name,
+        name: sanitizeForStorage(data.name) as string,
         organizationId: data.organizationId || null,
         contactId: data.contactId || null,
-        ownerId: userId,
+        ownerId: auth.user.id,
         workspaceId: data.workspaceId || null,
         stage: data.stage || 'Lead',
         status: data.status || 'Open',
-        value: data.value || 0,
-        probability: data.probability || 10,
+        value: typeof data.value === 'string' ? parseFloat(data.value) : data.value,
+        probability: typeof data.probability === 'string' ? parseInt(data.probability) : data.probability,
         expectedClose: data.expectedClose ? new Date(data.expectedClose) : null,
-        source: data.source || null,
+        source: data.source ? sanitizeForStorage(data.source) : null,
         priority: data.priority || 'Medium',
-        notes: data.notes || null,
+        notes: data.notes ? sanitizeForStorage(data.notes) : null,
         lastContactDate: new Date(),
       },
       include: {
@@ -100,9 +137,9 @@ export async function POST(request: Request) {
     return NextResponse.json({
       ...deal,
       value: deal.value?.toString() ?? '0',
-    });
+    }, { status: 201 });
   } catch (error) {
     console.error('Error creating deal:', error);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    return errorResponses.internalError();
   }
 }

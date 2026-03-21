@@ -3,11 +3,6 @@ export interface User {
   email: string;
   name: string;
   role: string;
-  currency: string;
-  language: string;
-  notifyEmail: boolean;
-  notifyWhatsApp: boolean;
-  whatsapp?: string | null;
   createdAt: string;
 }
 
@@ -30,7 +25,6 @@ export interface Contact {
   name: string;
   email?: string | null;
   phone?: string | null;
-  whatsapp?: string | null;
   position?: string | null;
   notes?: string | null;
   organizationId?: string | null;
@@ -52,7 +46,6 @@ export interface Deal {
   stage: string;
   status: string;
   value: string | number;
-  currency: string;
   probability: number;
   expectedClose?: string | null;
   source?: string | null;
@@ -100,61 +93,22 @@ export interface PipelineStage {
   value: number;
 }
 
-export interface Workspace {
+export interface FollowUp {
   id: string;
-  name: string;
-  slug: string;
+  dealId: string;
+  deal?: Deal;
+  userId: string;
+  user?: User;
+  title: string;
   description?: string | null;
-  ownerId: string;
-  owner?: User;
-  plan: string;
+  dueDate: string;
+  dueTime?: string | null;
+  priority: string;
+  status: string; // pending, completed, cancelled
+  reminderSent: boolean;
+  completedAt?: string | null;
   createdAt: string;
   updatedAt: string;
-  members?: WorkspaceMember[];
-  _count?: { members: number; deals: number; contacts: number };
-}
-
-export interface WorkspaceMember {
-  id: string;
-  workspaceId: string;
-  userId: string;
-  role: string;
-  joinedAt: string;
-  user?: User;
-  workspace?: Workspace;
-}
-
-export interface Discount {
-  id: string;
-  code: string;
-  description?: string | null;
-  type: string;
-  value: string | number;
-  currency?: string | null;
-  maxUses?: number | null;
-  usedCount: number;
-  minPlanLevel?: string | null;
-  validFrom: string;
-  validUntil?: string | null;
-  active: boolean;
-  createdBy: string;
-  createdAt: string;
-}
-
-export interface NotificationLog {
-  id: string;
-  userId: string;
-  type: string;
-  channel: string;
-  subject?: string | null;
-  message: string;
-  status: string;
-  createdAt: string;
-}
-
-export interface CurrencyConfig {
-  code: string;
-  symbol: string;
-  name: string;
-  rate: number;
+  isOverdue?: boolean;
+  daysUntilDue?: number;
 }

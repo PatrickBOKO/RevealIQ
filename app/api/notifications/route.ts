@@ -12,13 +12,15 @@ export async function GET() {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
+    const userId = (session.user as any).id;
     const now = new Date();
     const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
     const threeDaysAgo = new Date(now.getTime() - 3 * 24 * 60 * 60 * 1000);
 
-    // Get deals needing follow-up (last contact > 7 days)
+    // Get deals needing follow-up (last contact > 7 days) scoped to user
     const followupDeals = await prisma.deal.findMany({
       where: {
+        ownerId: userId,
         status: 'Open',
         stage: { notIn: ['Closed Won', 'Closed Lost'] },
         lastContactDate: { lt: sevenDaysAgo },
@@ -28,23 +30,25 @@ export async function GET() {
       orderBy: { lastContactDate: 'asc' },
     });
 
-    // Get recent activities
+    // Get recent activities scoped to user
     const recentActivities = await prisma.activity.findMany({
       where: {
+        userId,
         createdAt: { gte: threeDaysAgo },
       },
       include: {
         deal: { include: { organization: true } },
-        user: true,
+        user: { select: { id: true, name: true, email: true } },
       },
       take: 5,
       orderBy: { createdAt: 'desc' },
     });
 
-    // Get deals closing soon (within 7 days)
+    // Get deals closing soon (within 7 days) scoped to user
     const nextWeek = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
     const closingDeals = await prisma.deal.findMany({
       where: {
+        ownerId: userId,
         status: 'Open',
         stage: { notIn: ['Closed Won', 'Closed Lost'] },
         expectedClose: {

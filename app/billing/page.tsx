@@ -3,8 +3,11 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import MainLayout from '@/components/layout/main-layout';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { formatDate } from '@/lib/utils';
-import { CURRENCIES, CURRENCY_OPTIONS, getPriceInCurrency, formatCurrencyValue } from '@/lib/currency';
+import { formatCurrencyAmount, getPricingForCurrency, currencies, CurrencyCode } from '@/lib/currency';
 import {
   CreditCard,
   Check,
@@ -27,8 +30,6 @@ interface Plan {
   id: string;
   name: string;
   description: string;
-  priceMonthly: number;
-  priceYearly: number;
   features: string[];
   popular?: boolean;
 }
@@ -54,37 +55,65 @@ interface Payment {
   paidAt: string | null;
 }
 
+interface AppliedDiscount {
+  id: string;
+  code: string;
+  type: string;
+  value: string;
+  description: string | null;
+}
+
 const planIcons: Record<string, React.ReactNode> = {
   starter: <Zap className="w-6 h-6" />,
   professional: <Crown className="w-6 h-6" />,
   enterprise: <Building2 className="w-6 h-6" />,
 };
 
+const planIds = ['starter', 'professional', 'enterprise'] as const;
+const popularPlan = 'professional';
+const planFeaturesKey: Record<string, string> = {
+  starter: 'starterFeatures',
+  professional: 'professionalFeatures',
+  enterprise: 'enterpriseFeatures',
+};
+
 export default function BillingPage() {
-  const { t, language } = useTranslation();
+  const { t, language, translations } = useTranslation();
   const searchParams = useSearchParams();
   const [loading, setLoading] = useState(true);
   const [processing, setProcessing] = useState<string | null>(null);
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('monthly');
   const [subscription, setSubscription] = useState<Subscription | null>(null);
   const [payments, setPayments] = useState<Payment[]>([]);
-  const [plans, setPlans] = useState<Record<string, Plan>>({});
   const [isConfigured, setIsConfigured] = useState(false);
   const [showTestInfo, setShowTestInfo] = useState(false);
-  const [currency, setCurrency] = useState('USD');
+  
+  // Currency & Discount
+  const [selectedCurrency, setSelectedCurrency] = useState<CurrencyCode>('USD');
   const [discountCode, setDiscountCode] = useState('');
-  const [discountApplied, setDiscountApplied] = useState<{ type: string; value: number; code: string } | null>(null);
-  const [applyingDiscount, setApplyingDiscount] = useState(false);
-
+  const [appliedDiscount, setAppliedDiscount] = useState<AppliedDiscount | null>(null);
+  const [validatingDiscount, setValidatingDiscount] = useState(false);
 
   useEffect(() => {
-    const saved = localStorage.getItem('revealiq-currency');
-    if (saved && CURRENCIES[saved]) setCurrency(saved);
     fetchData();
+    // Handle redirect status
     const status = searchParams.get('status');
-    if (status === 'success') toast.success(t('notifications.paymentReceived'));
-    else if (status === 'cancelled') toast.error(t('errors.generic'));
+    if (status === 'success') {
+      toast.success(t('billing.paymentSuccess'));
+    } else if (status === 'cancelled') {
+      toast.error(t('common.cancel'));
+    }
   }, [searchParams]);
+
+  // Set default currency based on language
+  useEffect(() => {
+    const currencyMap: Record<string, CurrencyCode> = {
+      en: 'USD',
+      es: 'EUR',
+      fr: 'XOF',
+    };
+    setSelectedCurrency(currencyMap[language] || 'USD');
+  }, [language]);
 
   const fetchData = async () => {
     try {
@@ -92,50 +121,57 @@ export default function BillingPage() {
       const data = await res.json();
       setSubscription(data.subscription);
       setPayments(data.payments || []);
-      setPlans(data.plans || {});
       setIsConfigured(data.isConfigured);
-    } catch {
-      toast.error(t('errors.generic'));
+    } catch (error) {
+      console.error('Error fetching billing data:', error);
+      toast.error(t('errors.genericError'));
     } finally {
       setLoading(false);
     }
   };
 
-  const handleCurrencyChange = (code: string) => {
-    setCurrency(code);
-    localStorage.setItem('revealiq-currency', code);
-  };
+  const handleApplyDiscount = async () => {
+    if (!discountCode.trim()) {
+      toast.error(t('billing.discountCode') + ' ' + t('common.required'));
+      return;
+    }
 
-  const applyDiscount = async () => {
-    if (!discountCode.trim()) return;
-    setApplyingDiscount(true);
+    setValidatingDiscount(true);
     try {
-      const res = await fetch(`/api/discounts/validate?code=${encodeURIComponent(discountCode.trim())}`);
-      if (res.ok) {
-        const data = await res.json();
-        setDiscountApplied({ type: data.type, value: parseFloat(data.value), code: data.code });
-        toast.success(t('common.success'));
+      const res = await fetch('/api/discounts/validate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: discountCode }),
+      });
+
+      const data = await res.json();
+
+      if (res.ok && data.valid) {
+        setAppliedDiscount(data.discount);
+        toast.success(t('billing.discountApplied'));
       } else {
-        toast.error(t('billing.invalidDiscount'));
-        setDiscountApplied(null);
+        toast.error(data.error || t('billing.invalidDiscount'));
       }
-    } catch {
-      toast.error(t('errors.generic'));
+    } catch (error) {
+      toast.error(t('errors.genericError'));
     } finally {
-      setApplyingDiscount(false);
+      setValidatingDiscount(false);
     }
   };
 
-  const getDiscountedPrice = (baseUSD: number): number => {
-    let price = getPriceInCurrency(baseUSD, currency);
-    if (discountApplied) {
-      if (discountApplied.type === 'percentage') {
-        price = price * (1 - discountApplied.value / 100);
-      } else {
-        price = Math.max(0, price - getPriceInCurrency(discountApplied.value, currency));
-      }
+  const removeDiscount = () => {
+    setAppliedDiscount(null);
+    setDiscountCode('');
+  };
+
+  const calculateDiscountedPrice = (price: number) => {
+    if (!appliedDiscount) return price;
+    
+    if (appliedDiscount.type === 'percentage') {
+      return Math.round(price * (1 - parseFloat(appliedDiscount.value) / 100));
+    } else {
+      return Math.max(0, price - parseFloat(appliedDiscount.value));
     }
-    return Math.round(price);
   };
 
   const handleSubscribe = async (planId: string) => {
@@ -145,18 +181,32 @@ export default function BillingPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ planId, billingCycle, currency, discountCode: discountApplied?.code }),
+        body: JSON.stringify({ 
+          planId, 
+          billingCycle, 
+          currency: selectedCurrency,
+          discountCode: appliedDiscount?.code,
+        }),
       });
+
       const data = await res.json();
+
       if (!res.ok) {
-        if (res.status === 503) { setShowTestInfo(true); toast.error(data.message || t('billing.gatewayNotConfigured')); }
-        else toast.error(data.error || t('errors.generic'));
+        if (res.status === 503) {
+          setShowTestInfo(true);
+          toast.error(data.message || 'Payment gateway not configured');
+        } else {
+          toast.error(data.error || t('errors.genericError'));
+        }
         return;
       }
+
+      // Create form and submit to PayFast
       const form = document.createElement('form');
       form.method = 'POST';
       form.action = data.paymentUrl;
       form.target = '_self';
+
       Object.entries(data.paymentData).forEach(([key, value]) => {
         const input = document.createElement('input');
         input.type = 'hidden';
@@ -164,36 +214,59 @@ export default function BillingPage() {
         input.value = value as string;
         form.appendChild(input);
       });
+
       document.body.appendChild(form);
       form.submit();
-    } catch {
-      toast.error(t('errors.generic'));
+    } catch (error) {
+      console.error('Error:', error);
+      toast.error(t('errors.genericError'));
     } finally {
       setProcessing(null);
     }
   };
 
   const handleCancelSubscription = async () => {
-    if (!confirm(t('common.confirmDelete'))) return;
+    if (!confirm(t('billing.cancelConfirm'))) return;
+
     try {
-      const res = await fetch('/api/payments/cancel', { method: 'POST', credentials: 'include' });
+      const res = await fetch('/api/payments/cancel', {
+        method: 'POST',
+        credentials: 'include',
+      });
+
       const data = await res.json();
-      if (res.ok) { toast.success(t('common.success')); fetchData(); }
-      else toast.error(data.error || t('errors.generic'));
-    } catch { toast.error(t('errors.generic')); }
+
+      if (res.ok) {
+        toast.success(data.message);
+        fetchData();
+      } else {
+        toast.error(data.error || t('errors.genericError'));
+      }
+    } catch (error) {
+      toast.error(t('errors.genericError'));
+    }
   };
 
   const getStatusBadge = (status: string) => {
-    const cfg: Record<string, { color: string; icon: React.ReactNode }> = {
-      active: { color: 'bg-green-100 text-green-800', icon: <CheckCircle className="w-3.5 h-3.5" /> },
-      pending: { color: 'bg-yellow-100 text-yellow-800', icon: <AlertCircle className="w-3.5 h-3.5" /> },
-      cancelled: { color: 'bg-red-100 text-red-800', icon: <XCircle className="w-3.5 h-3.5" /> },
-      completed: { color: 'bg-green-100 text-green-800', icon: <CheckCircle className="w-3.5 h-3.5" /> },
-      failed: { color: 'bg-red-100 text-red-800', icon: <XCircle className="w-3.5 h-3.5" /> },
+    const statusConfig: Record<string, { color: string; icon: React.ReactNode }> = {
+      active: { color: 'bg-green-100 text-green-800', icon: <CheckCircle className="w-4 h-4" /> },
+      pending: { color: 'bg-yellow-100 text-yellow-800', icon: <AlertCircle className="w-4 h-4" /> },
+      cancelled: { color: 'bg-red-100 text-red-800', icon: <XCircle className="w-4 h-4" /> },
+      completed: { color: 'bg-green-100 text-green-800', icon: <CheckCircle className="w-4 h-4" /> },
+      failed: { color: 'bg-red-100 text-red-800', icon: <XCircle className="w-4 h-4" /> },
     };
-    const c = cfg[status] || { color: 'bg-gray-100 text-gray-800', icon: null };
-    return (<span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${c.color}`}>{c.icon}{status.charAt(0).toUpperCase() + status.slice(1)}</span>);
+
+    const config = statusConfig[status] || { color: 'bg-gray-100 text-gray-800', icon: null };
+
+    return (
+      <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${config.color}`}>
+        {config.icon}
+        {status.charAt(0).toUpperCase() + status.slice(1)}
+      </span>
+    );
   };
+
+  const pricing = getPricingForCurrency(selectedCurrency);
 
   if (loading) {
     return (
@@ -205,27 +278,33 @@ export default function BillingPage() {
     );
   }
 
-  const currInfo = CURRENCIES[currency] || CURRENCIES.USD;
-
   return (
     <MainLayout title={t('billing.title')} subtitle={t('billing.subtitle')}>
       <div className="space-y-8">
+        {/* Current Subscription */}
         {subscription && subscription.status === 'active' && (
           <div className="bg-gradient-to-r from-indigo-500 to-purple-600 rounded-2xl p-6 text-white">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div>
                 <p className="text-indigo-100 text-sm">{t('billing.currentPlan')}</p>
-                <h3 className="text-2xl font-bold mt-1">{plans[subscription.plan]?.name || subscription.plan}</h3>
+                <h3 className="text-2xl font-bold mt-1">
+                  {t(`billing.plans.${subscription.plan}`) || subscription.plan}
+                </h3>
                 <p className="text-indigo-100 mt-2">
-                  {formatCurrencyValue(subscription.amount, subscription.currency)} / {subscription.billingCycle === 'monthly' ? t('billing.monthly') : t('billing.yearly')}
+                  {formatCurrencyAmount(parseFloat(subscription.amount), subscription.currency as CurrencyCode)} / {subscription.billingCycle === 'monthly' ? t('billing.monthly') : t('billing.yearly')}
                 </p>
                 {subscription.currentPeriodEnd && (
-                  <p className="text-indigo-200 text-sm mt-1">{t('billing.renewsOn')} {formatDate(subscription.currentPeriodEnd)}</p>
+                  <p className="text-indigo-200 text-sm mt-1">
+                    {t('billing.renewsOn')} {formatDate(subscription.currentPeriodEnd)}
+                  </p>
                 )}
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-4">
                 {getStatusBadge(subscription.status)}
-                <button onClick={handleCancelSubscription} className="px-4 py-2 bg-white/20 hover:bg-white/30 rounded-lg text-sm font-medium transition-colors">
+                <button
+                  onClick={handleCancelSubscription}
+                  className="px-4 py-2 bg-white/20 hover:bg-white/30 rounded-xl text-sm font-medium transition-colors"
+                >
                   {t('billing.cancel')}
                 </button>
               </div>
@@ -233,161 +312,186 @@ export default function BillingPage() {
           </div>
         )}
 
-        {!isConfigured && (
-          <div className="bg-amber-50 border border-amber-200 rounded-xl p-5">
-            <div className="flex gap-3">
-              <AlertCircle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
-              <div>
-                <h3 className="font-semibold text-amber-800">{t('billing.gatewayNotConfigured')}</h3>
-                <p className="text-amber-700 mt-1 text-sm">{t('billing.gatewayNotConfiguredDesc')}</p>
-                <button onClick={() => setShowTestInfo(!showTestInfo)} className="mt-2 text-amber-700 hover:text-amber-800 text-sm font-medium flex items-center gap-1">
-                  <Info className="w-4 h-4" />
-                  {showTestInfo ? t('common.collapse') : t('common.details')}
-                </button>
-                {showTestInfo && (
-                  <div className="mt-3 bg-white p-4 rounded-lg border border-amber-200 text-sm">
-                    <p className="font-medium text-gray-900">PayFast Sandbox Test Credentials</p>
-                    <ul className="mt-2 text-gray-700 space-y-1">
-                      <li><strong>Merchant ID:</strong> 10000100</li>
-                      <li><strong>Merchant Key:</strong> 46f0cd694581a</li>
-                      <li><strong>Passphrase:</strong> jt7NOE43FZPn</li>
-                    </ul>
-                    <a href="https://sandbox.payfast.co.za" target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-1 text-indigo-600 hover:text-indigo-700 text-sm font-medium">
-                      Create Sandbox Account <ExternalLink className="w-3.5 h-3.5" />
-                    </a>
+        {/* Currency Selector */}
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-indigo-100 rounded-xl">
+              <Globe className="w-5 h-5 text-indigo-600" />
+            </div>
+            <div>
+              <p className="font-medium text-gray-900">{t('settings.currencyPreferences')}</p>
+              <p className="text-sm text-gray-500">{t('settings.currencyDescription')}</p>
+            </div>
+          </div>
+          <Select value={selectedCurrency} onValueChange={(v) => setSelectedCurrency(v as CurrencyCode)}>
+            <SelectTrigger className="w-full sm:w-52">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {Object.values(currencies).map((curr) => (
+                <SelectItem key={curr.code} value={curr.code}>
+                  {curr.symbol} - {t(`billing.currencies.${curr.code}`) || curr.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        {/* Discount Code */}
+        <div className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+            <div className="flex items-center gap-3 flex-1">
+              <div className="p-2 bg-green-100 rounded-xl">
+                <Tag className="w-5 h-5 text-green-600" />
+              </div>
+              <div className="flex-1">
+                <p className="font-medium text-gray-900">{t('billing.applyDiscount')}</p>
+                {appliedDiscount ? (
+                  <div className="flex items-center gap-2 mt-1">
+                    <span className="text-sm text-green-600 font-medium">
+                      {appliedDiscount.code}: {appliedDiscount.type === 'percentage' ? `${appliedDiscount.value}% ${t('billing.discountOff')}` : `${formatCurrencyAmount(parseFloat(appliedDiscount.value), selectedCurrency)} ${t('billing.discountOff')}`}
+                    </span>
+                    <button onClick={removeDiscount} className="text-xs text-red-600 hover:underline">
+                      {t('common.remove')}
+                    </button>
                   </div>
+                ) : (
+                  <p className="text-sm text-gray-500">{t('billing.discountCode')}</p>
                 )}
               </div>
             </div>
-          </div>
-        )}
-
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white rounded-xl p-4 border border-gray-200">
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-2">
-              <Globe className="w-4 h-4 text-gray-500" />
-              <span className="text-sm font-medium text-gray-700">{t('billing.selectCurrency')}:</span>
-            </div>
-            <div className="flex gap-1.5">
-              {Object.values(CURRENCIES).map((c) => (
-                <button
-                  key={c.code}
-                  onClick={() => handleCurrencyChange(c.code)}
-                  className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${currency === c.code ? 'bg-indigo-600 text-white shadow-sm' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
+            {!appliedDiscount && (
+              <div className="flex gap-2 w-full sm:w-auto">
+                <Input
+                  value={discountCode}
+                  onChange={(e) => setDiscountCode(e.target.value.toUpperCase())}
+                  placeholder="REVEAL20"
+                  className="font-mono w-full sm:w-40"
+                />
+                <Button 
+                  onClick={handleApplyDiscount} 
+                  disabled={validatingDiscount}
+                  variant="outline"
                 >
-                  {c.symbol} {c.code}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <span className={`text-sm ${billingCycle === 'monthly' ? 'text-gray-900 font-medium' : 'text-gray-500'}`}>{t('billing.monthly')}</span>
-            <button onClick={() => setBillingCycle(billingCycle === 'monthly' ? 'yearly' : 'monthly')} className="relative inline-flex h-6 w-11 items-center rounded-full bg-indigo-600 transition-colors">
-              <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${billingCycle === 'yearly' ? 'translate-x-6' : 'translate-x-1'}`} />
-            </button>
-            <span className={`text-sm ${billingCycle === 'yearly' ? 'text-gray-900 font-medium' : 'text-gray-500'}`}>
-              {t('billing.yearly')} <span className="text-green-600 font-medium">{t('billing.savePercent')}</span>
-            </span>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-xl p-4 border border-gray-200">
-          <div className="flex flex-col sm:flex-row items-center gap-3">
-            <Tag className="w-4 h-4 text-gray-500 flex-shrink-0" />
-            <span className="text-sm font-medium text-gray-700">{t('billing.discountCode')}:</span>
-            <div className="flex gap-2 flex-1 max-w-md">
-              <input
-                type="text"
-                value={discountCode}
-                onChange={(e) => setDiscountCode(e.target.value.toUpperCase())}
-                className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 uppercase"
-              />
-              <button
-                onClick={applyDiscount}
-                disabled={applyingDiscount || !discountCode.trim()}
-                className="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700 disabled:opacity-50 transition-colors"
-              >
-                {applyingDiscount ? <Loader2 className="w-4 h-4 animate-spin" /> : t('billing.applyDiscount')}
-              </button>
-            </div>
-            {discountApplied && (
-              <div className="flex items-center gap-2 text-green-600">
-                <CheckCircle className="w-4 h-4" />
-                <span className="text-sm font-medium">
-                  {discountApplied.type === 'percentage' ? `${discountApplied.value}%` : `${formatCurrencyValue(discountApplied.value, 'USD')}`}
-                </span>
-                <button onClick={() => { setDiscountApplied(null); setDiscountCode(''); }} className="text-gray-400 hover:text-gray-600 text-xs underline">
-                  {t('common.remove')}
-                </button>
+                  {validatingDiscount ? <Loader2 className="w-4 h-4 animate-spin" /> : t('common.apply')}
+                </Button>
               </div>
             )}
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-          {Object.values(plans).map((plan) => {
-            const isCurrentPlan = subscription?.plan === plan.id && subscription?.status === 'active';
-            const basePrice = billingCycle === 'yearly' ? plan.priceYearly : plan.priceMonthly;
-            const convertedPrice = getPriceInCurrency(basePrice, currency);
-            const finalPrice = getDiscountedPrice(basePrice);
-            const hasDiscount = discountApplied && finalPrice < convertedPrice;
+        {/* Billing Cycle Toggle */}
+        <div className="flex items-center justify-center gap-4">
+          <span className={`text-sm ${billingCycle === 'monthly' ? 'text-gray-900 font-medium' : 'text-gray-500'}`}>
+            {t('billing.monthly')}
+          </span>
+          <button
+            onClick={() => setBillingCycle(billingCycle === 'monthly' ? 'yearly' : 'monthly')}
+            className="relative inline-flex h-6 w-11 items-center rounded-full bg-indigo-600 transition-colors"
+          >
+            <span
+              className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                billingCycle === 'yearly' ? 'translate-x-6' : 'translate-x-1'
+              }`}
+            />
+          </button>
+          <span className={`text-sm ${billingCycle === 'yearly' ? 'text-gray-900 font-medium' : 'text-gray-500'}`}>
+            {t('billing.yearly')} <span className="text-green-600 font-medium">{t('billing.savePercent')}</span>
+          </span>
+        </div>
+
+        {/* Pricing Cards */}
+        <div className="grid md:grid-cols-3 gap-6">
+          {planIds.map((planId) => {
+            const isPopular = planId === popularPlan;
+            const isCurrentPlan = subscription?.plan === planId && subscription?.status === 'active';
+            const basePrice = billingCycle === 'yearly'
+              ? pricing[planId as keyof typeof pricing].yearly
+              : pricing[planId as keyof typeof pricing].monthly;
+            const finalPrice = calculateDiscountedPrice(basePrice);
+            const hasDiscount = appliedDiscount && finalPrice < basePrice;
+            const features = (translations as any)?.billing?.planFeatures?.[planFeaturesKey[planId]] || [];
 
             return (
-              <div key={plan.id} className={`relative bg-white rounded-2xl border-2 p-6 transition-shadow hover:shadow-lg ${plan.popular ? 'border-indigo-500 shadow-lg' : 'border-gray-200'}`}>
-                {plan.popular && (
+              <div
+                key={planId}
+                className={`relative bg-white rounded-2xl border-2 p-6 transition-all ${
+                  isPopular ? 'border-indigo-500 shadow-xl shadow-indigo-500/10' : 'border-gray-200 hover:border-gray-300'
+                }`}
+              >
+                {isPopular && (
                   <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                    <span className="bg-indigo-500 text-white text-xs font-bold px-3 py-1 rounded-full whitespace-nowrap">
-                      {t('billing.mostPopular')}
+                    <span className="bg-gradient-to-r from-indigo-500 to-purple-600 text-white text-xs font-bold px-4 py-1 rounded-full shadow-lg">
+                      {t('billing.mostPopular').toUpperCase()}
                     </span>
                   </div>
                 )}
+
                 <div className="flex items-center gap-3 mb-4">
-                  <div className={`p-2 rounded-lg ${plan.popular ? 'bg-indigo-100 text-indigo-600' : 'bg-gray-100 text-gray-600'}`}>
-                    {planIcons[plan.id]}
+                  <div className={`p-3 rounded-xl ${isPopular ? 'bg-indigo-100 text-indigo-600' : 'bg-gray-100 text-gray-600'}`}>
+                    {planIcons[planId]}
                   </div>
                   <div>
-                    <h3 className="text-lg font-bold text-gray-900">{plan.name}</h3>
-                    <p className="text-sm text-gray-500">{plan.description}</p>
+                    <h3 className="text-lg font-bold text-gray-900">{t(`billing.plans.${planId}`)}</h3>
+                    <p className="text-sm text-gray-500">{t(`billing.planDescriptions.${planId}`)}</p>
                   </div>
                 </div>
+
                 <div className="mb-6">
                   {hasDiscount && (
-                    <span className="text-lg text-gray-400 line-through mr-2">{formatCurrencyValue(convertedPrice, currency)}</span>
+                    <span className="text-lg text-gray-400 line-through mr-2">
+                      {formatCurrencyAmount(basePrice, selectedCurrency)}
+                    </span>
                   )}
-                  <span className="text-4xl font-bold text-gray-900">{formatCurrencyValue(finalPrice, currency)}</span>
-                  <span className="text-gray-500">/{billingCycle === 'yearly' ? t('billing.perYear').replace('/', '') : t('billing.perMonth').replace('/', '')}</span>
-                  {hasDiscount && (
-                    <div className="mt-1">
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-700">
-                        <Tag className="w-3 h-3" />
-                        {discountApplied.type === 'percentage' ? `${discountApplied.value}% ${t('billing.off')}` : `${formatCurrencyValue(getPriceInCurrency(discountApplied.value, currency), currency)} ${t('billing.off')}`}
-                      </span>
-                    </div>
-                  )}
+                  <span className="text-4xl font-bold text-gray-900">
+                    {formatCurrencyAmount(finalPrice, selectedCurrency)}
+                  </span>
+                  <span className="text-gray-500">/{billingCycle === 'yearly' ? t('billing.perYear').slice(1) : t('billing.perMonth').slice(1)}</span>
                 </div>
+
                 <ul className="space-y-3 mb-6">
-                  {plan.features.map((feature, index) => (
+                  {Array.isArray(features) && features.map((feature: string, index: number) => (
                     <li key={index} className="flex items-start gap-2">
                       <Check className="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5" />
                       <span className="text-sm text-gray-600">{feature}</span>
                     </li>
                   ))}
                 </ul>
-                <button
-                  onClick={() => handleSubscribe(plan.id)}
-                  disabled={isCurrentPlan || processing === plan.id}
-                  className={`w-full py-3 px-4 rounded-xl font-medium transition-all flex items-center justify-center gap-2 ${isCurrentPlan ? 'bg-gray-100 text-gray-500 cursor-not-allowed' : plan.popular ? 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-md shadow-indigo-200' : 'bg-gray-900 text-white hover:bg-gray-800'}`}
+
+                <Button
+                  onClick={() => handleSubscribe(planId)}
+                  disabled={isCurrentPlan || processing === planId}
+                  className={`w-full h-12 font-semibold ${
+                    isCurrentPlan
+                      ? 'bg-gray-100 text-gray-500 cursor-not-allowed'
+                      : isPopular
+                      ? ''
+                      : 'bg-gray-900 hover:bg-gray-800'
+                  }`}
+                  variant={isCurrentPlan ? 'outline' : 'default'}
                 >
-                  {processing === plan.id ? (<><Loader2 className="w-4 h-4 animate-spin" />{t('common.loading')}</>) : isCurrentPlan ? (t('billing.currentPlan')) : (<><CreditCard className="w-4 h-4" />{t('billing.subscribe')}</>)}
-                </button>
+                  {processing === planId ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                      {t('billing.processingPayment')}
+                    </>
+                  ) : isCurrentPlan ? (
+                    t('billing.currentPlan')
+                  ) : (
+                    <>
+                      <CreditCard className="w-4 h-4 mr-2" />
+                      {t('billing.subscribe')}
+                    </>
+                  )}
+                </Button>
               </div>
             );
           })}
         </div>
 
+        {/* Payment History */}
         {payments.length > 0 && (
-          <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+          <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
             <div className="px-6 py-4 border-b border-gray-200">
               <h3 className="text-lg font-semibold text-gray-900">{t('billing.paymentHistory')}</h3>
             </div>
@@ -403,11 +507,19 @@ export default function BillingPage() {
                 </thead>
                 <tbody className="divide-y divide-gray-200">
                   {payments.map((payment) => (
-                    <tr key={payment.id} className="hover:bg-gray-50">
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{formatDate(payment.createdAt)}</td>
-                      <td className="px-6 py-4 text-sm text-gray-600">{payment.description || t('billing.subscribe')}</td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{formatCurrencyValue(payment.amount, payment.currency)}</td>
-                      <td className="px-6 py-4 whitespace-nowrap">{getStatusBadge(payment.status)}</td>
+                    <tr key={payment.id}>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        {formatDate(payment.createdAt)}
+                      </td>
+                      <td className="px-6 py-4 text-sm text-gray-600">
+                        {payment.description || t('billing.subscriptionPayment')}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                        {formatCurrencyAmount(parseFloat(payment.amount), payment.currency as CurrencyCode)}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        {getStatusBadge(payment.status)}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -416,18 +528,38 @@ export default function BillingPage() {
           </div>
         )}
 
-        <div className="bg-gray-50 rounded-xl p-6">
+        {/* Payment Methods Info */}
+        <div className="bg-gray-50 rounded-2xl p-6">
           <h3 className="font-semibold text-gray-900 mb-4">{t('billing.paymentMethods')}</h3>
           <div className="flex flex-wrap items-center gap-6">
-            {[{ label: 'Visa', color: 'text-blue-600' }, { label: 'MC', color: 'text-orange-500' }, { label: 'EFT', color: 'text-green-600' }, { label: 'OZOW', color: 'text-gray-600' }].map((m) => (
-              <div key={m.label} className="flex items-center gap-2">
-                <div className="w-12 h-8 bg-white rounded border flex items-center justify-center">
-                  <span className={`${m.color} font-bold text-xs`}>{m.label}</span>
-                </div>
-                <span className="text-sm text-gray-600">{m.label}</span>
+            <div className="flex items-center gap-2">
+              <div className="w-12 h-8 bg-white rounded-lg border flex items-center justify-center">
+                <span className="text-blue-600 font-bold text-xs">VISA</span>
               </div>
-            ))}
+              <span className="text-sm text-gray-600">Visa</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="w-12 h-8 bg-white rounded-lg border flex items-center justify-center">
+                <span className="text-orange-500 font-bold text-xs">MC</span>
+              </div>
+              <span className="text-sm text-gray-600">Mastercard</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="w-12 h-8 bg-white rounded-lg border flex items-center justify-center">
+                <span className="text-green-600 font-bold text-xs">EFT</span>
+              </div>
+              <span className="text-sm text-gray-600">Instant EFT</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="w-12 h-8 bg-white rounded-lg border flex items-center justify-center">
+                <span className="text-purple-600 font-bold text-xs">OZOW</span>
+              </div>
+              <span className="text-sm text-gray-600">Ozow</span>
+            </div>
           </div>
+          <p className="text-xs text-gray-500 mt-4">
+            {t('billing.securePayment')} PayFast. {t('settings.email')}.
+          </p>
         </div>
       </div>
     </MainLayout>

@@ -4,6 +4,7 @@ import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth-options';
 import prisma from '@/lib/prisma';
+import { checkPlanLimit } from '@/lib/plans';
 
 // Generate slug from workspace name
 function generateSlug(name: string): string {
@@ -35,7 +36,7 @@ export async function GET() {
       },
     });
 
-    const workspaces = memberships.map((m) => ({
+    const workspaces = memberships.map((m: any) => ({
       ...m.workspace,
       userRole: m.role,
       memberCount: m.workspace.members.length,
@@ -60,6 +61,21 @@ export async function POST(request: Request) {
 
     if (!name || name.trim().length === 0) {
       return NextResponse.json({ error: 'Workspace name is required' }, { status: 400 });
+    }
+
+    // Check plan limits (superAdmin/admin bypass)
+    const userRole = (session.user as any).role;
+    if (userRole !== 'superAdmin' && userRole !== 'admin') {
+      const workspaceCount = await prisma.workspaceMember.count({
+        where: { userId: session.user.id, role: 'owner' },
+      });
+      const limitCheck = await checkPlanLimit(session.user.id, 'workspaces', workspaceCount);
+      if (!limitCheck.allowed) {
+        return NextResponse.json(
+          { error: `You have reached the maximum of ${limitCheck.limit} workspace(s) on your ${limitCheck.plan} plan. Please upgrade to create more.` },
+          { status: 403 }
+        );
+      }
     }
 
     // Generate unique slug

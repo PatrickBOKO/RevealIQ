@@ -1,7 +1,6 @@
 'use client';
 
 import { ResponsiveContainer, PieChart, Pie, Cell, Legend, Tooltip } from 'recharts';
-import { useTranslation } from '@/contexts/language-context';
 
 interface SourceChartProps {
   data: { name: string; value: number }[];
@@ -10,14 +9,13 @@ interface SourceChartProps {
 const COLORS = ['#6366f1', '#8b5cf6', '#f59e0b', '#22c55e', '#ef4444', '#06b6d4', '#ec4899'];
 
 export default function SourceChart({ data }: SourceChartProps) {
-  const { t } = useTranslation();
   const safeData = data ?? [];
 
   return (
-    <div className="bg-white rounded-xl p-4 sm:p-6 shadow-sm">
+    <div className="bg-white rounded-xl p-6 shadow-sm">
       <div className="mb-6">
-        <h3 className="text-lg font-semibold text-gray-900">{t('dashboard.dealsBySource')}</h3>
-        <p className="text-sm text-gray-500">{t('pipeline.source')}</p>
+        <h3 className="text-lg font-semibold text-gray-900">Deals by Source</h3>
+        <p className="text-sm text-gray-500">Lead source distribution</p>
       </div>
       <div className="h-64">
         <ResponsiveContainer width="100%" height="100%">
@@ -42,6 +40,7 @@ export default function SourceChart({ data }: SourceChartProps) {
                 borderRadius: '8px',
                 boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)',
               }}
+              formatter={(value: number) => [`${value} deals`, 'Count']}
             />
             <Legend
               verticalAlign="top"

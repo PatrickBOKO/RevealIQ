@@ -1,0 +1,863 @@
+# RevealIQ Project Diagnostic Report
+
+**Generated:** 2026-03-12 21:46:22 UTC
+
+---
+
+
+## 1. Project Structure Overview
+
+### Directory Tree (Top Level)
+```
+.
+./.abacusai
+./app
+./app/admin
+./app/api
+./app/billing
+./app/contacts
+./app/dashboard
+./app/followups
+./app/forgot-password
+./app/import
+./app/login
+./app/offline
+./app/organizations
+./app/pipeline
+./app/reset-password
+./app/settings
+./app/signup
+./app/workspaces
+./components
+./components/dashboard
+./components/layout
+./components/onboarding
+./components/pipeline
+./components/pwa
+./components/ui
+./components/workspace
+./contexts
+./.git
+./.git/branches
+./.git/hooks
+./.git/info
+./.git/logs
+./.git/objects
+./.git/refs
+./hooks
+./lib
+./lib/i18n
+./.next
+./.next/cache
+./prisma
+./public
+./public/icons
+./scripts
+./tmp
+./types
+```
+
+### File Statistics
+| Type | Count |
+|------|-------|
+| TypeScript Files (.ts) | 55 |
+| TypeScript React (.tsx) | 89 |
+| JavaScript Files (.js) | 5 |
+| CSS Files | 1 |
+| JSON Files | 7 |
+
+---
+
+## 2. Dependencies Analysis
+
+### Package.json Dependencies
+
+#### Production Dependencies
+```json
+{
+  "@aws-sdk/client-s3": "^3.0.0",
+  "@aws-sdk/s3-request-presigner": "^3.0.0",
+  "@azure/storage-blob": "^12.0.0",
+  "@floating-ui/react": "0.26.0",
+  "@headlessui/react": "1.7.18",
+  "@hookform/resolvers": "3.9.0",
+  "@next-auth/prisma-adapter": "1.0.7",
+  "@prisma/client": "^6.7.0",
+  "@radix-ui/react-accordion": "1.2.0",
+  "@radix-ui/react-alert-dialog": "1.1.1",
+  "@radix-ui/react-aspect-ratio": "1.1.0",
+  "@radix-ui/react-avatar": "1.1.0",
+  "@radix-ui/react-checkbox": "1.1.1",
+  "@radix-ui/react-collapsible": "1.1.0",
+  "@radix-ui/react-context-menu": "2.2.1",
+  "@radix-ui/react-dialog": "1.1.1",
+  "@radix-ui/react-dropdown-menu": "2.1.1",
+  "@radix-ui/react-hover-card": "1.1.1",
+  "@radix-ui/react-label": "2.1.0",
+  "@radix-ui/react-menubar": "1.1.1",
+  "@radix-ui/react-navigation-menu": "1.2.0",
+  "@radix-ui/react-popover": "1.1.1",
+  "@radix-ui/react-progress": "1.1.0",
+  "@radix-ui/react-radio-group": "1.2.0",
+  "@radix-ui/react-scroll-area": "1.1.0",
+  "@radix-ui/react-select": "2.1.1",
+  "@radix-ui/react-separator": "1.1.0",
+  "@radix-ui/react-slider": "1.2.0",
+  "@radix-ui/react-slot": "1.1.0",
+  "@radix-ui/react-switch": "1.1.0",
+  "@radix-ui/react-tabs": "1.1.0",
+  "@radix-ui/react-toast": "1.2.1",
+  "@radix-ui/react-toggle": "1.1.0",
+  "@radix-ui/react-toggle-group": "1.1.0",
+  "@radix-ui/react-tooltip": "1.1.2",
+  "@tanstack/react-query": "5.0.0",
+  "@types/bcryptjs": "2.4.6",
+  "@types/jsonwebtoken": "9.0.5",
+  "@types/nodemailer": "^7.0.11",
+  "@types/plotly.js": "2.35.5",
+  "@types/react-plotly.js": "2.6.3",
+  "autoprefixer": "^10.4.15",
+  "bcryptjs": "2.4.3",
+  "chart.js": "4.4.9",
+  "class-variance-authority": "0.7.0",
+  "clsx": "2.1.1",
+  "cmdk": "1.0.0",
+  "cookie": "1.0.2",
+  "csv": "6.3.11",
+  "date-fns": "3.6.0",
+  "dayjs": "1.11.13",
+  "dotenv": "16.5.0",
+  "embla-carousel-react": "8.3.0",
+  "formik": "2.4.5",
+  "framer-motion": "10.18.0",
+  "gray-matter": "4.0.3",
+  "input-otp": "1.2.4",
+  "jotai": "2.6.0",
+  "jsonwebtoken": "9.0.2",
+  "lodash": "4.17.21",
+  "lucide-react": "0.446.0",
+  "mapbox-gl": "1.13.3",
+  "next": "14.2.28",
+  "next-auth": "4.24.11",
+  "next-themes": "0.3.0",
+  "nodemailer": "^8.0.2",
+  "plotly.js": "2.35.3",
+  "react": "18.2.0",
+  "react-chartjs-2": "5.3.0",
+  "react-datepicker": "6.1.0",
+  "react-day-picker": "8.10.1",
+  "react-dom": "18.2.0",
+  "react-hook-form": "7.53.0",
+  "react-hot-toast": "2.4.1",
+  "react-intersection-observer": "9.8.0",
+  "react-is": "18.3.1",
+  "react-plotly.js": "2.6.0",
+  "react-resizable-panels": "2.1.3",
+  "react-select": "5.8.0",
+  "react-use": "17.6.0",
+  "recharts": "2.15.3",
+  "sonner": "1.5.0",
+  "swr": "2.2.4",
+  "tailwind-scrollbar-hide": "1.1.7",
+  "vaul": "0.9.9",
+  "webpack": "5.99.5",
+  "yup": "1.3.0",
+  "zod": "3.23.8",
+  "zustand": "5.0.3"
+}
+```
+
+#### Dev Dependencies
+```json
+{
+  "@next/swc-wasm-nodejs": "^14.2.28",
+  "@types/node": "20.6.2",
+  "@types/react": "18.2.22",
+  "@types/react-dom": "18.2.7",
+  "@typescript-eslint/eslint-plugin": "7.0.0",
+  "@typescript-eslint/parser": "7.0.0",
+  "eslint": "9.24.0",
+  "eslint-config-next": "15.3.0",
+  "eslint-plugin-prettier": "5.1.3",
+  "eslint-plugin-react-hooks": "4.6.0",
+  "postcss": "^8.4.30",
+  "prisma": "^6.19.2",
+  "tailwind-merge": "2.5.2",
+  "tailwindcss": "^3.3.3",
+  "tailwindcss-animate": "1.0.7",
+  "ts-node": "10.9.2",
+  "tsx": "4.20.3",
+  "typescript": "5.2.2"
+}
+```
+
+---
+
+## 3. Framework & Technology Stack
+
+| Technology | Version |
+|------------|---------|
+| Next.js | 14.2.28 |
+| React | 18.2.0 |
+| TypeScript | 5.2.2 |
+| Prisma | ^6.19.2 |
+| Tailwind CSS | ^3.3.3 |
+
+### Notable Libraries
+- **UI Components:** Radix UI, Headless UI, Lucide React icons
+- **State Management:** Zustand, Jotai, React Query
+- **Forms:** React Hook Form, Formik, Yup, Zod
+- **Charts:** Recharts, Chart.js, Plotly
+- **Authentication:** NextAuth.js
+- **Animations:** Framer Motion
+
+---
+
+## 4. Internationalization (i18n) Analysis
+
+### Translation Files Found
+| Language | File | Key Count |
+|----------|------|-----------|
+| en | en.ts | ~533 |
+| es | es.ts | ~534 |
+| fr | fr.ts | ~534 |
+
+### Translation Coverage Analysis
+- **Potential incomplete translations:** 3 occurrences
+
+#### Sample Translation Categories (en.ts)
+```
+    common: {
+      save: 'Save',
+      cancel: 'Cancel',
+      delete: 'Delete',
+      edit: 'Edit',
+      add: 'Add',
+      search: 'Search',
+      loading: 'Loading...',
+      noResults: 'No results found',
+      actions: 'Actions',
+      viewAll: 'View All',
+      back: 'Back',
+      next: 'Next',
+      previous: 'Previous',
+      close: 'Close',
+      confirm: 'Confirm',
+      yes: 'Yes',
+      no: 'No',
+      all: 'All',
+      filter: 'Filter',
+      sort: 'Sort',
+      export: 'Export',
+      import: 'Import',
+      refresh: 'Refresh',
+      collapse: 'Collapse',
+      create: 'Create',
+      update: 'Update',
+      remove: 'Remove',
+      status: 'Status',
+      active: 'Active',
+```
+
+---
+
+## 5. Authentication & Authorization
+
+### Auth Implementation Files
+```
+./lib/auth-options.ts
+./types/next-auth.d.ts
+```
+
+### Auth Features Detected
+| Feature | Status |
+|---------|--------|
+| NextAuth.js | ✅ Implemented |
+| JWT Tokens | ✅ Used |
+| Role-based Access | ⚠️ Partial |
+
+---
+
+## 6. API Routes & Pages
+
+### API Routes
+```
+./app/api/admin/discounts/route.ts
+./app/api/admin/stats/route.ts
+./app/api/admin/users/route.ts
+./app/api/auth/forgot-password/route.ts
+./app/api/auth/login/route.ts
+./app/api/auth/[...nextauth]/route.ts
+./app/api/auth/reset-password/route.ts
+./app/api/auth/validate-reset-token/route.ts
+./app/api/contacts/[id]/route.ts
+./app/api/contacts/route.ts
+./app/api/dashboard/charts/route.ts
+./app/api/dashboard/followups/route.ts
+./app/api/dashboard/metrics/route.ts
+./app/api/deals/[id]/log-followup/route.ts
+./app/api/deals/[id]/route.ts
+./app/api/deals/route.ts
+./app/api/discounts/validate/route.ts
+./app/api/goals/route.ts
+./app/api/import/route.ts
+./app/api/notifications/route.ts
+./app/api/notifications/send/route.ts
+./app/api/organizations/[id]/route.ts
+./app/api/organizations/route.ts
+./app/api/payments/cancel/route.ts
+./app/api/payments/route.ts
+./app/api/payments/webhook/route.ts
+./app/api/search/route.ts
+./app/api/settings/notifications/route.ts
+./app/api/settings/password/route.ts
+./app/api/settings/profile/route.ts
+./app/api/signup/route.ts
+./app/api/workspaces/[id]/members/route.ts
+./app/api/workspaces/[id]/route.ts
+./app/api/workspaces/route.ts
+```
+
+### Application Pages
+```
+./app/admin/page.tsx
+./app/billing/page.tsx
+./app/contacts/page.tsx
+./app/dashboard/page.tsx
+./app/followups/page.tsx
+./app/forgot-password/page.tsx
+./app/import/page.tsx
+./app/login/page.tsx
+./app/offline/page.tsx
+./app/organizations/page.tsx
+./app/page.tsx
+./app/pipeline/page.tsx
+./app/reset-password/page.tsx
+./app/settings/page.tsx
+./app/signup/page.tsx
+./app/workspaces/page.tsx
+```
+
+---
+
+## 7. Database Schema (Prisma)
+
+### Models Defined
+```prisma
+generator client {
+    provider = "prisma-client-js"
+    binaryTargets = ["native", "debian-openssl-1.0.x", "debian-openssl-1.1.x"]
+    output = "/home/xjagmwxs/reveal-iq/node_modules/.prisma/client"
+}
+
+datasource db {
+    provider = "postgresql"
+    url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  password      String
+  name          String
+  role          String    @default("user")
+  currency      String    @default("USD")
+  language      String    @default("en")
+  notifyEmail   Boolean   @default(true)
+  notifyWhatsApp Boolean  @default(false)
+  whatsapp      String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  deals         Deal[]    @relation("DealOwner")
+  contacts      Contact[] @relation("ContactOwner")
+  organizations Organization[] @relation("OrganizationOwner")
+  activities    Activity[]
+  goals         Goal[]
+  workspaces    WorkspaceMember[]
+  ownedWorkspaces Workspace[] @relation("WorkspaceOwner")
+  subscriptions Subscription[]
+  payments      Payment[]
+  passwordResetTokens PasswordResetToken[]
+  notificationLogs NotificationLog[]
+}
+
+model Workspace {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  description String?
+  ownerId     String
+  plan        String   @default("free")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  owner       User     @relation("WorkspaceOwner", fields: [ownerId], references: [id])
+  members     WorkspaceMember[]
+  organizations Organization[]
+  contacts    Contact[]
+  deals       Deal[]
+}
+
+model WorkspaceMember {
+  id          String   @id @default(cuid())
+  workspaceId String
+  userId      String
+  role        String   @default("member")
+  joinedAt    DateTime @default(now())
+
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, userId])
+}
+
+model Organization {
+  id            String    @id @default(cuid())
+  companyName   String
+  industry      String?
+  website       String?
+  location      String?
+  size          String?
+  annualRevenue Decimal?  @db.Decimal(15, 2)
+  ownerId       String
+  workspaceId   String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  owner         User      @relation("OrganizationOwner", fields: [ownerId], references: [id])
+  workspace     Workspace? @relation(fields: [workspaceId], references: [id], onDelete: SetNull)
+  contacts      Contact[]
+  deals         Deal[]
+}
+
+model Contact {
+  id             String    @id @default(cuid())
+  name           String
+  email          String?
+  phone          String?
+  whatsapp       String?
+  position       String?
+  notes          String?   @db.Text
+  organizationId String?
+  ownerId        String
+  workspaceId    String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  owner          User      @relation("ContactOwner", fields: [ownerId], references: [id])
+  workspace      Workspace? @relation(fields: [workspaceId], references: [id], onDelete: SetNull)
+  deals          Deal[]
+}
+
+model Deal {
+  id               String    @id @default(cuid())
+  name             String
+  organizationId   String?
+  contactId        String?
+  ownerId          String
+  workspaceId      String?
+  stage            String    @default("Lead")
+  status           String    @default("Open")
+  value            Decimal   @default(0) @db.Decimal(15, 2)
+  currency         String    @default("USD")
+  probability      Int       @default(10)
+  expectedClose    DateTime?
+  source           String?
+  lossReason       String?
+  priority         String    @default("Medium")
+  notes            String?   @db.Text
+  lastContactDate  DateTime  @default(now())
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  organization     Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  contact          Contact?   @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  owner            User       @relation("DealOwner", fields: [ownerId], references: [id])
+  workspace        Workspace? @relation(fields: [workspaceId], references: [id], onDelete: SetNull)
+  activities       Activity[]
+}
+
+model Activity {
+  id        String   @id @default(cuid())
+  dealId    String
+  userId    String
+  type      String
+  notes     String?  @db.Text
+  date      DateTime @default(now())
+  createdAt DateTime @default(now())
+
+  deal      Deal     @relation(fields: [dealId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+model Goal {
+  id          String   @id @default(cuid())
+  userId      String
+  type        String   @default("monthly")
+  targetValue Decimal  @db.Decimal(15, 2)
+  month       Int?
+  quarter     Int?
+  year        Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user        User     @relation(fields: [userId], references: [id])
+
+  @@unique([userId, type, year, month])
+  @@unique([userId, type, year, quarter])
+}
+
+model Subscription {
+  id                String    @id @default(cuid())
+  userId            String
+  plan              String
+  status            String    @default("pending")
+  amount            Decimal   @db.Decimal(10, 2)
+  currency          String    @default("USD")
+  billingCycle      String    @default("monthly")
+  discountId        String?
+  currentPeriodStart DateTime?
+  currentPeriodEnd  DateTime?
+  cancelledAt       DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  user              User      @relation(fields: [userId], references: [id])
+  discount          Discount? @relation(fields: [discountId], references: [id])
+  payments          Payment[]
+}
+
+model Payment {
+  id              String   @id @default(cuid())
+  subscriptionId  String?
+  userId          String
+  amount          Decimal  @db.Decimal(10, 2)
+  currency        String   @default("USD")
+  status          String   @default("pending")
+  paymentMethod   String?
+  paymentGateway  String   @default("payfast")
+  gatewayPaymentId String?
+  gatewayReference String?
+  description     String?
+  metadata        Json?
+  paidAt          DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  subscription    Subscription? @relation(fields: [subscriptionId], references: [id])
+  user            User          @relation(fields: [userId], references: [id])
+}
+
+model Discount {
+  id            String    @id @default(cuid())
+  code          String    @unique
+  description   String?
+  type          String    @default("percentage")
+  value         Decimal   @db.Decimal(10, 2)
+  currency      String?
+  maxUses       Int?
+  usedCount     Int       @default(0)
+  minPlanLevel  String?
+  validFrom     DateTime  @default(now())
+  validUntil    DateTime?
+  active        Boolean   @default(true)
+  createdBy     String
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  subscriptions Subscription[]
+}
+
+model NotificationLog {
+  id        String   @id @default(cuid())
+  userId    String
+  type      String
+  channel   String
+  subject   String?
+  message   String   @db.Text
+  status    String   @default("sent")
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}```
+
+### Model Summary
+| Model | Fields (approx) |
+|-------|-----------------|
+| User | ~0
+0 |
+| Workspace | ~0
+0 |
+| WorkspaceMember | ~0
+0 |
+| Organization | ~0
+0 |
+| Contact | ~0
+0 |
+| Deal | ~0
+0 |
+| Activity | ~0
+0 |
+| Goal | ~0
+0 |
+| Subscription | ~0
+0 |
+| Payment | ~0
+0 |
+| Discount | ~0
+0 |
+| NotificationLog | ~0
+0 |
+| PasswordResetToken | ~0
+0 |
+
+---
+
+## 8. Environment Variables Required
+
+### Variables Found in Code
+```
+ABACUSAI_API_KEY
+NEXTAUTH_SECRET
+NEXTAUTH_URL
+NODE_ENV
+NOTIF_ID_PASSWORD_RESET
+NOTIF_ID_PAYMENT_CONFIRMATION
+NOTIF_ID_WELCOME_EMAIL
+PAYFAST_MERCHANT_ID
+PAYFAST_MERCHANT_KEY
+PAYFAST_PASSPHRASE
+PAYFAST_SANDBOX
+SMTP_HOST
+SMTP_PASSWORD
+SMTP_PORT
+SMTP_USER
+WEB_APP_ID
+```
+
+### .env.example Template
+```
+# =============================================================================
+# RevealIQ Environment Variables Template for PlanetHoster NOC Deployment
+# =============================================================================
+# Copy this file to .env and fill in your values
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# DATABASE CONFIGURATION (Required)
+# -----------------------------------------------------------------------------
+# PostgreSQL connection string
+# Format: postgresql://username:password@host:port/database?connect_timeout=15
+DATABASE_URL='postgresql://your_user:your_password@your_host:5432/your_database?connect_timeout=15'
+
+# -----------------------------------------------------------------------------
+# NEXTAUTH CONFIGURATION (Required)
+# -----------------------------------------------------------------------------
+# Generate a secure secret: openssl rand -base64 32
+NEXTAUTH_SECRET='your_secure_secret_here'
+
+# Your production domain URL (IMPORTANT: include https://)
+NEXTAUTH_URL='https://yourdomain.com'
+
+# -----------------------------------------------------------------------------
+# APPLICATION SETTINGS (Required)
+# -----------------------------------------------------------------------------
+# Node environment
+NODE_ENV=production
+
+# Port for the application (PlanetHoster typically uses PORT env variable)
+PORT=3000
+
+# -----------------------------------------------------------------------------
+# ABACUS AI INTEGRATION (Optional - for email notifications)
+# -----------------------------------------------------------------------------
+# If you want email notifications, register at https://abacus.ai
+ABACUSAI_API_KEY='your_abacus_api_key'
+WEB_APP_ID='your_web_app_id'
+
+# Notification IDs (obtained when registering notification types)
+NOTIF_ID_WELCOME_EMAIL='your_welcome_email_notif_id'
+NOTIF_ID_FOLLOWUP_REMINDER='your_followup_notif_id'
+NOTIF_ID_PASSWORD_RESET='your_password_reset_notif_id'
+NOTIF_ID_DEAL_STAGE_CHANGE='your_deal_stage_notif_id'
+NOTIF_ID_PAYMENT_CONFIRMATION='your_payment_confirmation_notif_id'
+
+# -----------------------------------------------------------------------------
+# AWS S3 STORAGE (Optional - for file uploads)
+# -----------------------------------------------------------------------------
+# Configure if you need file upload functionality
+AWS_REGION=us-east-1
+AWS_BUCKET_NAME='your_bucket_name'
+AWS_FOLDER_PREFIX='your_folder/'
+AWS_ACCESS_KEY_ID='your_access_key'
+AWS_SECRET_ACCESS_KEY='your_secret_key'
+
+# -----------------------------------------------------------------------------
+# PAYFAST PAYMENT GATEWAY (Optional - for South African payments)
+# -----------------------------------------------------------------------------
+# Get credentials from https://www.payfast.co.za
+PAYFAST_SANDBOX=false
+PAYFAST_MERCHANT_ID='your_merchant_id'
+PAYFAST_MERCHANT_KEY='your_merchant_key'
+PAYFAST_PASSPHRASE='your_passphrase'
+```
+
+---
+
+## 9. Incomplete Components & TODOs
+
+### Code Quality Markers
+| Marker | Count | Files |
+|--------|-------|-------|
+| TODO | 0 | - |
+| FIXME | 0 | - |
+| Placeholder/Coming Soon | 49 | - |
+| HACK/XXX | 0 | - |
+
+### TODO Details
+```
+```
+
+---
+
+## 10. Responsive Design Analysis
+
+### Tailwind Breakpoint Usage
+| Breakpoint | Occurrences |
+|------------|-------------|
+| sm: (640px+) | 149 |
+| md: (768px+) | 24 |
+| lg: (1024px+) | 38 |
+| xl: (1280px+) | 4 |
+| 2xl: (1536px+) | 0 |
+
+### Mobile-First Indicators
+- Flex usage: 519 occurrences
+- Grid usage: 89 occurrences
+- Hidden classes: 88 occurrences
+
+---
+
+## 11. Components Structure
+
+### Component Categories
+```
+./components
+./components/dashboard
+./components/layout
+./components/onboarding
+./components/pipeline
+./components/pwa
+./components/ui
+./components/workspace
+```
+
+### UI Components (./components/ui)
+```
+accordion.tsx
+alert-dialog.tsx
+alert.tsx
+aspect-ratio.tsx
+avatar.tsx
+badge.tsx
+breadcrumb.tsx
+button.tsx
+calendar.tsx
+card.tsx
+carousel.tsx
+checkbox.tsx
+collapsible.tsx
+command.tsx
+context-menu.tsx
+date-range-picker.tsx
+dialog.tsx
+drawer.tsx
+dropdown-menu.tsx
+form.tsx
+hover-card.tsx
+input-otp.tsx
+input.tsx
+label.tsx
+language-selector.tsx
+menubar.tsx
+navigation-menu.tsx
+pagination.tsx
+popover.tsx
+progress.tsx
+radio-group.tsx
+realtime-indicator.tsx
+resizable.tsx
+scroll-area.tsx
+select.tsx
+separator.tsx
+sheet.tsx
+skeleton.tsx
+slider.tsx
+sonner.tsx
+switch.tsx
+table.tsx
+tabs.tsx
+task-card.tsx
+textarea.tsx
+toaster.tsx
+toast.tsx
+toggle-group.tsx
+toggle.tsx
+tooltip.tsx
+```
+
+---
+
+## 12. Executive Summary & Recommendations
+
+### Project Health Score
+
+| Area | Status | Priority |
+|------|--------|----------|
+| Core Framework | ✅ Next.js 14 with App Router | - |
+| Database | ✅ Prisma with PostgreSQL | - |
+| Authentication | ⚠️ Basic NextAuth, needs RBAC | HIGH |
+| Translations | ⚠️ 3 languages, needs completion | HIGH |
+| Responsive Design | ⚠️ Limited breakpoint usage | HIGH |
+| Components | ✅ Good Radix/shadcn base | - |
+| Payment Integration | ⚠️ PayFast partial, needs multi-currency | MEDIUM |
+| Notifications | ❌ Email/WhatsApp incomplete | HIGH |
+
+### Critical Improvements Needed
+
+1. **Responsive Design:** Low breakpoint usage indicates mobile responsiveness needs work
+2. **RBAC Implementation:** Role-based access control needs full implementation
+3. **Translation Completion:** All UI labels need translation across 3 languages
+4. **Multi-Currency Pricing:** Currently ZAR-only, needs USD/EUR/CFA support
+5. **Super Admin Dashboard:** Subscriber management needed
+6. **Notifications:** Email and WhatsApp integration incomplete
+7. **WhatsApp Redirects:** Direct phone number linking needed
+
+### Recommended Implementation Order
+
+1. Phase 1: Project Setup & Analysis
+2. Phase 2: Responsive Design (Mobile-First)
+3. Phase 3: Core Features (Deals, Pipeline, Follow-ups)
+4. Phase 4: Complete i18n Translations
+5. Phase 5: Multi-Currency & Payments
+6. Phase 6: Super Admin Dashboard
+7. Phase 7: RBAC & Discount System
+8. Phase 8: Notifications & Polish
+
+---
+
+*Report generated by RevealIQ Diagnostic Script*

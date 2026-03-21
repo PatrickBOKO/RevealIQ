@@ -2,14 +2,12 @@
 
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, Legend } from 'recharts';
 import { MonthlyRevenue } from '@/types';
-import { useTranslation } from '@/contexts/language-context';
 
 interface RevenueChartProps {
   data: MonthlyRevenue[];
 }
 
 export default function RevenueChart({ data }: RevenueChartProps) {
-  const { t } = useTranslation();
   const safeData = data ?? [];
 
   const formatCurrency = (value: number) => {
@@ -19,12 +17,12 @@ export default function RevenueChart({ data }: RevenueChartProps) {
   };
 
   return (
-    <div className="bg-white rounded-xl p-4 sm:p-6 shadow-sm">
+    <div className="bg-white rounded-xl p-6 shadow-sm">
       <div className="mb-6">
-        <h3 className="text-lg font-semibold text-gray-900">{t('dashboard.monthlyRevenue')}</h3>
-        <p className="text-sm text-gray-500">{t('dashboard.revenueForecast')}</p>
+        <h3 className="text-lg font-semibold text-gray-900">Revenue Overview</h3>
+        <p className="text-sm text-gray-500">Monthly revenue and forecast</p>
       </div>
-      <div className="h-56 sm:h-72">
+      <div className="h-72">
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={safeData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
             <defs>
@@ -66,7 +64,7 @@ export default function RevenueChart({ data }: RevenueChartProps) {
             <Area
               type="monotone"
               dataKey="revenue"
-              name={t('dashboard.monthlyRevenue')}
+              name="Revenue"
               stroke="#6366f1"
               strokeWidth={2}
               fill="url(#colorRevenue)"
@@ -74,7 +72,7 @@ export default function RevenueChart({ data }: RevenueChartProps) {
             <Area
               type="monotone"
               dataKey="forecast"
-              name={t('dashboard.revenueForecast')}
+              name="Forecast"
               stroke="#8b5cf6"
               strokeWidth={2}
               strokeDasharray="5 5"

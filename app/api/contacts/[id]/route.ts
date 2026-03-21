@@ -32,7 +32,7 @@ export async function GET(
 
     const serializedContact = {
       ...contact,
-      deals: contact.deals?.map(deal => ({
+      deals: contact.deals?.map((deal: any) => ({
         ...deal,
         value: deal.value?.toString() ?? '0',
       })) ?? [],
@@ -63,7 +63,6 @@ export async function PUT(
         name: data.name,
         email: data.email || null,
         phone: data.phone || null,
-        whatsapp: data.whatsapp || null,
         position: data.position || null,
         notes: data.notes || null,
         organizationId: data.organizationId || null,

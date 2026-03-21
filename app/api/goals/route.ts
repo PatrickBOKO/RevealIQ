@@ -41,7 +41,7 @@ export async function GET() {
     });
 
     const currentRevenue = wonDeals.reduce(
-      (sum, deal) => sum + Number(deal.value),
+      (sum: number, deal: any) => sum + Number(deal.value),
       0
     );
 
@@ -58,14 +58,9 @@ export async function GET() {
     });
 
     const forecastRevenue = openDeals.reduce(
-      (sum, deal) => sum + (Number(deal.value) * deal.probability) / 100,
+      (sum: number, deal: any) => sum + (Number(deal.value) * deal.probability) / 100,
       0
     );
-
-    const monthNames = [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December'
-    ];
 
     return NextResponse.json({
       goal: goal ? { ...goal, targetValue: goal.targetValue.toString() } : null,
@@ -74,7 +69,6 @@ export async function GET() {
       totalProjected: currentRevenue + forecastRevenue,
       progress: goal ? (currentRevenue / Number(goal.targetValue)) * 100 : 0,
       month: currentMonth,
-      monthName: monthNames[currentMonth - 1],
       year: currentYear,
     });
   } catch (error) {
@@ -100,26 +94,32 @@ export async function POST(request: Request) {
       );
     }
 
-    const goal = await prisma.goal.upsert({
+    const existingGoal = await prisma.goal.findFirst({
       where: {
-        userId_type_year_month: {
-          userId: session.user.id,
-          type,
-          year,
-          month: month || null,
-        },
-      },
-      update: {
-        targetValue: parseFloat(targetValue),
-      },
-      create: {
         userId: session.user.id,
         type,
-        targetValue: parseFloat(targetValue),
-        month: month || null,
         year,
+        month: month || null,
       },
     });
+
+    let goal;
+    if (existingGoal) {
+      goal = await prisma.goal.update({
+        where: { id: existingGoal.id },
+        data: { targetValue: parseFloat(targetValue) },
+      });
+    } else {
+      goal = await prisma.goal.create({
+        data: {
+          userId: session.user.id,
+          type,
+          targetValue: parseFloat(targetValue),
+          month: month || null,
+          year,
+        },
+      });
+    }
 
     return NextResponse.json({ ...goal, targetValue: goal.targetValue.toString() });
   } catch (error) {

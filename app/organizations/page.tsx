@@ -5,7 +5,7 @@ import MainLayout from '@/components/layout/main-layout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Organization } from '@/types';
 import { formatCurrency } from '@/lib/utils';
 import { useTranslation } from '@/contexts/language-context';
@@ -67,7 +67,7 @@ export default function OrganizationsPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.companyName) {
-      toast.error(t('organizations.companyName') + ' ' + t('common.required').toLowerCase());
+      toast.error(t('errors.companyNameRequired'));
       return;
     }
 
@@ -85,28 +85,28 @@ export default function OrganizationsPage() {
       });
 
       if (res.ok) {
-        toast.success(editingOrg ? t('organizations.editOrganization') + ' ✓' : t('organizations.newOrganization') + ' ✓');
+        toast.success(editingOrg ? t('organizations.orgUpdated') : t('organizations.orgCreated'));
         fetchOrganizations();
         setFormOpen(false);
       } else {
-        toast.error(t('errors.generic'));
+        toast.error(t('errors.failedToSaveOrg'));
       }
     } catch (error) {
-      toast.error(t('errors.generic'));
+      toast.error(t('errors.genericError'));
     }
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm(t('common.confirmDelete'))) return;
+    if (!confirm(t('organizations.deleteOrganization') + '?')) return;
 
     try {
       const res = await fetch(`/api/organizations/${id}`, { method: 'DELETE' });
       if (res.ok) {
-        toast.success(t('organizations.deleteOrganization') + ' ✓');
+        toast.success(t('organizations.orgDeleted'));
         fetchOrganizations();
       }
     } catch (error) {
-      toast.error(t('errors.generic'));
+      toast.error(t('errors.failedToDeleteOrg'));
     }
   };
 
@@ -123,23 +123,23 @@ export default function OrganizationsPage() {
   return (
     <MainLayout title={t('organizations.title')} subtitle={t('organizations.subtitle')}>
       <div className="space-y-6">
-        <div className="flex items-center gap-2">
-          <div className="relative flex-1 max-w-xs sm:max-w-sm">
+        <div className="flex justify-between items-center">
+          <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t('common.search') + '...'}
-              className="pl-10 w-full"
+              className="pl-10 w-64"
             />
           </div>
-          <Button onClick={() => handleOpenForm()} size="sm" className="sm:size-auto ml-auto">
-            <Plus className="w-4 h-4 sm:mr-2" />
-            <span className="hidden sm:inline">{t('organizations.newOrganization')}</span>
+          <Button onClick={() => handleOpenForm()}>
+            <Plus className="w-4 h-4 mr-2" />
+            {t('organizations.newOrganization')}
           </Button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {loading ? (
             <div className="col-span-full text-center py-8 text-gray-500">{t('common.loading')}</div>
           ) : filteredOrgs.length === 0 ? (
@@ -190,18 +190,18 @@ export default function OrganizationsPage() {
                   {org.size && (
                     <div className="flex items-center gap-2 text-gray-600">
                       <Users className="w-4 h-4 text-gray-400" />
-                      {org.size}
+                      {org.size} employees
                     </div>
                   )}
                 </div>
 
                 <div className="mt-4 pt-4 border-t border-gray-100 flex items-center justify-between">
                   <div className="text-sm">
-                    <span className="text-gray-500">{t('organizations.contactsCount')}:</span>
+                    <span className="text-gray-500">Contacts:</span>
                     <span className="font-medium ml-1">{org._count?.contacts ?? 0}</span>
                   </div>
                   <div className="text-sm">
-                    <span className="text-gray-500">{t('organizations.deals')}:</span>
+                    <span className="text-gray-500">Deals:</span>
                     <span className="font-medium ml-1">{org._count?.deals ?? 0}</span>
                   </div>
                   {org.annualRevenue && (
@@ -217,25 +217,21 @@ export default function OrganizationsPage() {
       </div>
 
       <Dialog open={formOpen} onOpenChange={setFormOpen}>
-        <DialogContent aria-describedby={undefined} className="w-full max-w-lg mx-auto">
+        <DialogContent>
           <DialogHeader>
-            <DialogTitle>{editingOrg ? t('organizations.editOrganization') : t('organizations.newOrganization')}</DialogTitle>
+            <DialogTitle>{editingOrg ? 'Edit Organization' : 'New Organization'}</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">{t('organizations.companyName')} *</label>
+              <label className="text-sm font-medium text-gray-700">Company Name *</label>
               <Input value={form.companyName} onChange={(e) => setForm({ ...form, companyName: e.target.value })} required />
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <label className="text-sm font-medium text-gray-700">{t('organizations.industry')}</label>
-                <Select
-                  value={form.industry || '__none__'}
-                  onValueChange={(v) => setForm({ ...form, industry: v === '__none__' ? '' : v })}
-                >
-                  <SelectTrigger><SelectValue placeholder={t('common.filter')} /></SelectTrigger>
+                <label className="text-sm font-medium text-gray-700">Industry</label>
+                <Select value={form.industry} onValueChange={(v) => setForm({ ...form, industry: v })}>
+                  <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="__none__">—</SelectItem>
                     {INDUSTRIES.map((i) => (
                       <SelectItem key={i} value={i}>{i}</SelectItem>
                     ))}
@@ -243,14 +239,10 @@ export default function OrganizationsPage() {
                 </Select>
               </div>
               <div className="space-y-2">
-                <label className="text-sm font-medium text-gray-700">{t('organizations.size')}</label>
-                <Select
-                  value={form.size || '__none__'}
-                  onValueChange={(v) => setForm({ ...form, size: v === '__none__' ? '' : v })}
-                >
-                  <SelectTrigger><SelectValue placeholder={t('common.filter')} /></SelectTrigger>
+                <label className="text-sm font-medium text-gray-700">Company Size</label>
+                <Select value={form.size} onValueChange={(v) => setForm({ ...form, size: v })}>
+                  <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="__none__">—</SelectItem>
                     {SIZES.map((s) => (
                       <SelectItem key={s} value={s}>{s}</SelectItem>
                     ))}
@@ -259,22 +251,22 @@ export default function OrganizationsPage() {
               </div>
             </div>
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">{t('organizations.website')}</label>
+              <label className="text-sm font-medium text-gray-700">Website</label>
               <Input value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} placeholder="https://" />
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <label className="text-sm font-medium text-gray-700">{t('organizations.location')}</label>
+                <label className="text-sm font-medium text-gray-700">Location</label>
                 <Input value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} />
               </div>
               <div className="space-y-2">
-                <label className="text-sm font-medium text-gray-700">{t('organizations.annualRevenue')}</label>
+                <label className="text-sm font-medium text-gray-700">Annual Revenue</label>
                 <Input value={form.annualRevenue} onChange={(e) => setForm({ ...form, annualRevenue: e.target.value })} placeholder="$1,000,000" />
               </div>
             </div>
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setFormOpen(false)}>{t('common.cancel')}</Button>
-              <Button type="submit">{editingOrg ? t('common.update') : t('common.create')}</Button>
+              <Button type="button" variant="outline" onClick={() => setFormOpen(false)}>Cancel</Button>
+              <Button type="submit">{editingOrg ? 'Update' : 'Create'}</Button>
             </DialogFooter>
           </form>
         </DialogContent>

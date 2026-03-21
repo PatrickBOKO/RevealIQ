@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import { Deal } from '@/types';
 import { formatCurrency, getStageColor, getPriorityColor, getDaysAgo } from '@/lib/utils';
-import { useTranslation } from '@/contexts/language-context';
 import { Building2, User, Calendar, AlertTriangle, GripVertical } from 'lucide-react';
 import toast from 'react-hot-toast';
 
@@ -26,7 +25,6 @@ interface KanbanBoardProps {
 }
 
 export default function KanbanBoard({ deals, onStageChange, onDealClick, loading }: KanbanBoardProps) {
-  const { t } = useTranslation();
   const [draggedDeal, setDraggedDeal] = useState<Deal | null>(null);
   const [dragOverStage, setDragOverStage] = useState<string | null>(null);
 
@@ -70,7 +68,7 @@ export default function KanbanBoard({ deals, onStageChange, onDealClick, loading
     try {
       await onStageChange(draggedDeal.id, newStage);
     } catch (error) {
-      toast.error(t('errors.generic'));
+      toast.error('Failed to update stage');
     }
   };
 
@@ -96,7 +94,7 @@ export default function KanbanBoard({ deals, onStageChange, onDealClick, loading
   }
 
   return (
-    <div className="flex gap-3 sm:gap-4 overflow-x-auto pb-4 min-h-[500px] sm:min-h-[600px] -mx-3 sm:mx-0 px-3 sm:px-0 snap-x snap-mandatory sm:snap-none">
+    <div className="flex gap-4 overflow-x-auto pb-4 min-h-[600px]">
       {STAGES.map((stage) => {
         const colors = STAGE_COLORS[stage];
         const stageDeals = dealsByStage[stage];
@@ -106,7 +104,7 @@ export default function KanbanBoard({ deals, onStageChange, onDealClick, loading
         return (
           <div
             key={stage}
-            className={`flex-shrink-0 w-64 sm:w-72 rounded-xl transition-all duration-200 snap-start ${
+            className={`flex-shrink-0 w-72 rounded-xl transition-all duration-200 ${
               isDragOver ? 'ring-2 ring-indigo-500 ring-offset-2' : ''
             } ${colors.bg} ${colors.border} border`}
             onDragOver={(e) => handleDragOver(e, stage)}
@@ -177,7 +175,7 @@ export default function KanbanBoard({ deals, onStageChange, onDealClick, loading
                         <div className="flex items-center justify-between mt-2 pt-2 border-t border-gray-100">
                           <div className="flex items-center gap-1 text-xs text-gray-400">
                             <Calendar className="w-3 h-3" />
-                            <span>{t('time.daysAgo', { count: daysAgo })}</span>
+                            <span>{daysAgo}d ago</span>
                           </div>
                           <div className="flex items-center gap-1">
                             <div className="w-10 h-1.5 bg-gray-200 rounded-full overflow-hidden">
@@ -199,7 +197,7 @@ export default function KanbanBoard({ deals, onStageChange, onDealClick, loading
                 <div className={`border-2 border-dashed rounded-lg p-4 text-center text-sm text-gray-400 ${
                   isDragOver ? 'border-indigo-400 bg-indigo-50' : 'border-gray-200'
                 }`}>
-                  {isDragOver ? '⬇' : t('common.noData')}
+                  {isDragOver ? 'Drop here' : 'No deals'}
                 </div>
               )}
             </div>

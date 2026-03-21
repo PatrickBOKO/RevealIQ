@@ -41,7 +41,7 @@ export async function GET(request: Request) {
       orderBy: { createdAt: 'desc' },
     });
 
-    const serializedOrgs = organizations.map(org => ({
+    const serializedOrgs = organizations.map((org: any) => ({
       ...org,
       annualRevenue: org.annualRevenue?.toString() ?? null,
     }));

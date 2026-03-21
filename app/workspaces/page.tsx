@@ -1,458 +1,249 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { useSession } from 'next-auth/react';
+import { useState } from 'react';
+import Link from 'next/link';
 import MainLayout from '@/components/layout/main-layout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useWorkspace } from '@/contexts/workspace-context';
 import { useTranslation } from '@/contexts/language-context';
-import {
-  Building2, Plus, Users, Settings, Trash2, UserPlus, Crown,
-  Shield, User, ChevronRight, X, Loader2, Mail, Copy, Check
-} from 'lucide-react';
+import WorkspaceUsageWidget from '@/components/workspace/workspace-usage-widget';
+import { Settings } from 'lucide-react';
 import toast from 'react-hot-toast';
-
-interface WorkspaceMember {
-  id: string;
-  role: string;
-  joinedAt: string;
-  user: { id: string; name: string; email: string };
-}
-
-interface Workspace {
-  id: string;
-  name: string;
-  slug: string;
-  description: string | null;
-  plan: string;
-  ownerId: string;
-  owner: { id: string; name: string; email: string };
-  members: WorkspaceMember[];
-  userRole: string;
-  memberCount: number;
-  createdAt: string;
-}
 
 export default function WorkspacesPage() {
   const { t } = useTranslation();
-  const { data: session } = useSession() || {};
-  const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [selectedWorkspace, setSelectedWorkspace] = useState<Workspace | null>(null);
-  const [showCreateModal, setShowCreateModal] = useState(false);
-  const [showInviteModal, setShowInviteModal] = useState(false);
-  const [createForm, setCreateForm] = useState({ name: '', description: '' });
+  const { workspaces, currentWorkspace, setCurrentWorkspace, isLoading, createWorkspace, updateWorkspace, deleteWorkspace, addMember, removeMember } = useWorkspace();
+  const [newName, setNewName] = useState('');
+  const [newDescription, setNewDescription] = useState('');
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editName, setEditName] = useState('');
+  const [editDescription, setEditDescription] = useState('');
   const [inviteEmail, setInviteEmail] = useState('');
   const [inviteRole, setInviteRole] = useState('member');
-  const [actionLoading, setActionLoading] = useState(false);
-  const [editMode, setEditMode] = useState(false);
-  const [editForm, setEditForm] = useState({ name: '', description: '' });
-  const [copiedSlug, setCopiedSlug] = useState(false);
-
-  const fetchWorkspaces = async () => {
-    try {
-      const res = await fetch('/api/workspaces', { credentials: 'include' });
-      if (res.ok) {
-        const data = await res.json();
-        setWorkspaces(data);
-      }
-    } catch {} finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => { fetchWorkspaces(); }, []);
+  const [submitting, setSubmitting] = useState(false);
 
   const handleCreate = async () => {
-    if (!createForm.name.trim()) return;
-    setActionLoading(true);
-    try {
-      const res = await fetch('/api/workspaces', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(createForm),
-        credentials: 'include',
-      });
-      if (res.ok) {
-        toast.success(t('workspace.newWorkspace') + ' ✓');
-        setShowCreateModal(false);
-        setCreateForm({ name: '', description: '' });
-        fetchWorkspaces();
-      } else {
-        const data = await res.json();
-        toast.error(data.error || t('errors.generic'));
-      }
-    } catch { toast.error(t('errors.generic')); }
-    finally { setActionLoading(false); }
+    if (!newName.trim()) return;
+    setSubmitting(true);
+    const { workspace, error } = await createWorkspace(newName.trim(), newDescription.trim() || undefined);
+    setSubmitting(false);
+    if (!workspace) return toast.error(error || t('errors.genericError'));
+    setNewName('');
+    setNewDescription('');
+    toast.success(t('workspaces.workspaceCreated'));
+  };
+
+  const startEdit = (workspace: any) => {
+    setEditingId(workspace.id);
+    setEditName(workspace.name || '');
+    setEditDescription(workspace.description || '');
   };
 
   const handleUpdate = async () => {
-    if (!selectedWorkspace || !editForm.name.trim()) return;
-    setActionLoading(true);
-    try {
-      const res = await fetch(`/api/workspaces/${selectedWorkspace.id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(editForm),
-        credentials: 'include',
-      });
-      if (res.ok) {
-        toast.success(t('settings.profileUpdated'));
-        setEditMode(false);
-        fetchWorkspaces();
-        const data = await res.json();
-        setSelectedWorkspace(data);
-      } else {
-        const d = await res.json();
-        toast.error(d.error || t('errors.generic'));
-      }
-    } catch { toast.error(t('errors.generic')); }
-    finally { setActionLoading(false); }
+    if (!editingId || !editName.trim()) return;
+    setSubmitting(true);
+    const updated = await updateWorkspace(editingId, editName.trim(), editDescription.trim() || undefined);
+    setSubmitting(false);
+    if (!updated) return toast.error(t('errors.genericError'));
+    setEditingId(null);
+    toast.success(t('workspaces.workspaceUpdated'));
   };
 
-  const handleDelete = async (id: string) => {
-    if (!confirm(t('workspace.confirmDelete'))) return;
-    setActionLoading(true);
-    try {
-      const res = await fetch(`/api/workspaces/${id}`, {
-        method: 'DELETE',
-        credentials: 'include',
-      });
-      if (res.ok) {
-        toast.success(t('common.delete') + ' ✓');
-        setSelectedWorkspace(null);
-        fetchWorkspaces();
-      } else {
-        const d = await res.json();
-        toast.error(d.error || t('errors.generic'));
-      }
-    } catch { toast.error(t('errors.generic')); }
-    finally { setActionLoading(false); }
+  const handleDelete = async (workspaceId: string) => {
+    if (!confirm(`${t('workspaces.deleteWorkspace')}?`)) return;
+    setSubmitting(true);
+    const ok = await deleteWorkspace(workspaceId);
+    setSubmitting(false);
+    if (!ok) return toast.error(t('errors.genericError'));
+    setEditingId(null);
+    toast.success(t('workspaces.workspaceDeleted'));
   };
 
   const handleInvite = async () => {
-    if (!selectedWorkspace || !inviteEmail.trim()) return;
-    setActionLoading(true);
-    try {
-      const res = await fetch(`/api/workspaces/${selectedWorkspace.id}/members`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: inviteEmail, role: inviteRole }),
-        credentials: 'include',
-      });
-      if (res.ok) {
-        toast.success(t('workspace.inviteMember') + ' ✓');
-        setShowInviteModal(false);
-        setInviteEmail('');
-        setInviteRole('member');
-        const wsRes = await fetch(`/api/workspaces/${selectedWorkspace.id}`, { credentials: 'include' });
-        if (wsRes.ok) setSelectedWorkspace(await wsRes.json());
-        fetchWorkspaces();
-      } else {
-        const d = await res.json();
-        toast.error(d.error || t('errors.generic'));
-      }
-    } catch { toast.error(t('errors.generic')); }
-    finally { setActionLoading(false); }
+    if (!currentWorkspace || !inviteEmail.trim()) return;
+    setSubmitting(true);
+    const ok = await addMember(currentWorkspace.id, inviteEmail.trim(), inviteRole);
+    setSubmitting(false);
+    if (!ok) return toast.error(t('errors.genericError'));
+    setInviteEmail('');
+    setInviteRole('member');
+    toast.success(t('workspaces.memberInvited'));
   };
 
   const handleRemoveMember = async (userId: string) => {
-    if (!selectedWorkspace) return;
-    if (!confirm(t('workspace.removeMember') + '?')) return;
-    try {
-      const res = await fetch(`/api/workspaces/${selectedWorkspace.id}/members?userId=${userId}`, {
-        method: 'DELETE',
-        credentials: 'include',
-      });
-      if (res.ok) {
-        toast.success(t('common.remove') + ' ✓');
-        const wsRes = await fetch(`/api/workspaces/${selectedWorkspace.id}`, { credentials: 'include' });
-        if (wsRes.ok) setSelectedWorkspace(await wsRes.json());
-        fetchWorkspaces();
-      } else {
-        const d = await res.json();
-        toast.error(d.error || t('errors.generic'));
-      }
-    } catch { toast.error(t('errors.generic')); }
+    if (!currentWorkspace || !confirm(`${t('workspaces.removeMember')}?`)) return;
+    setSubmitting(true);
+    const ok = await removeMember(currentWorkspace.id, userId);
+    setSubmitting(false);
+    if (!ok) return toast.error(t('errors.genericError'));
+    toast.success(t('workspaces.memberRemoved'));
   };
 
-  const roleIcon = (role: string) => {
-    if (role === 'owner') return <Crown className="h-4 w-4 text-amber-500" />;
-    if (role === 'admin') return <Shield className="h-4 w-4 text-blue-500" />;
-    return <User className="h-4 w-4 text-gray-400" />;
-  };
-
-  const copySlug = (slug: string) => {
-    navigator.clipboard.writeText(slug);
-    setCopiedSlug(true);
-    setTimeout(() => setCopiedSlug(false), 2000);
-  };
-
-  if (loading) {
-    return (
-      <MainLayout title={t('workspace.title')} subtitle={t('workspace.subtitle')}>
-        <div className="flex items-center justify-center py-20">
-          <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        </div>
-      </MainLayout>
-    );
-  }
+  if (isLoading) return <MainLayout title={t('workspaces.title')} subtitle={t('workspaces.subtitle')}><div className="py-16 text-center text-gray-500">{t('common.loading')}</div></MainLayout>;
 
   return (
-    <MainLayout title={t('workspace.title')} subtitle={t('workspace.subtitle')}>
-      <div className="max-w-6xl mx-auto">
-        {!selectedWorkspace ? (
-          <>
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-lg font-semibold">{t('workspace.title')}</h2>
-              <Button onClick={() => setShowCreateModal(true)}>
-                <Plus className="h-4 w-4 mr-2" />
-                {t('workspace.newWorkspace')}
-              </Button>
+    <MainLayout title={t('workspaces.title')} subtitle={t('workspaces.subtitle')}>
+      <div className="max-w-5xl mx-auto space-y-8">
+
+        {/* Create New Workspace */}
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+          <div className="px-6 py-5 border-b border-gray-100">
+            <h2 className="text-lg font-semibold text-gray-900">{t('workspaces.newWorkspace')}</h2>
+            <p className="mt-1 text-sm text-gray-500">Create a new workspace to organize your team and deals.</p>
+          </div>
+          <div className="px-6 py-5 space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">{t('workspaces.workspaceName')} <span className="text-red-500">*</span></label>
+              <Input
+                value={newName}
+                onChange={(e) => setNewName(e.target.value)}
+                placeholder="e.g. Sales Team, EMEA Region..."
+                className="max-w-lg"
+              />
             </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">{t('workspaces.description')}</label>
+              <Textarea
+                value={newDescription}
+                onChange={(e) => setNewDescription(e.target.value)}
+                placeholder="Optional description for this workspace..."
+                rows={3}
+                className="max-w-lg"
+              />
+            </div>
+            <Button onClick={handleCreate} disabled={submitting || !newName.trim()} className="min-w-[120px]">
+              {submitting ? t('common.loading') : t('common.create')}
+            </Button>
+          </div>
+        </div>
 
+        {/* Workspace List */}
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+          <div className="px-6 py-5 border-b border-gray-100">
+            <h2 className="text-lg font-semibold text-gray-900">{t('workspaces.title')}</h2>
+            <p className="mt-1 text-sm text-gray-500">Manage and switch between your workspaces.</p>
+          </div>
+          <div className="divide-y divide-gray-100">
             {workspaces.length === 0 ? (
-              <div className="bg-white rounded-xl shadow-sm border p-12 text-center">
-                <Building2 className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
-                <h3 className="text-lg font-semibold mb-2">{t('workspace.noWorkspaces')}</h3>
-                <p className="text-muted-foreground mb-6">{t('workspace.createFirst')}</p>
-                <Button onClick={() => setShowCreateModal(true)}>
-                  <Plus className="h-4 w-4 mr-2" />
-                  {t('workspace.newWorkspace')}
-                </Button>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {workspaces.map((ws) => (
-                  <button
-                    key={ws.id}
-                    onClick={() => {
-                      setSelectedWorkspace(ws);
-                      setEditForm({ name: ws.name, description: ws.description || '' });
-                    }}
-                    className="bg-white rounded-xl shadow-sm border p-5 text-left hover:shadow-md hover:border-primary/30 transition-all group"
-                  >
-                    <div className="flex items-start justify-between mb-3">
-                      <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                        <Building2 className="h-5 w-5 text-primary" />
-                      </div>
-                      <ChevronRight className="h-5 w-5 text-muted-foreground group-hover:text-primary transition-colors" />
-                    </div>
-                    <h3 className="font-semibold text-base mb-1">{ws.name}</h3>
-                    {ws.description && (
-                      <p className="text-sm text-muted-foreground mb-3 line-clamp-2">{ws.description}</p>
-                    )}
-                    <div className="flex items-center gap-4 text-xs text-muted-foreground">
-                      <span className="flex items-center gap-1">
-                        <Users className="h-3.5 w-3.5" />
-                        {ws.memberCount} {t('common.members').toLowerCase()}
-                      </span>
-                      <span className="flex items-center gap-1">
-                        {roleIcon(ws.userRole)}
-                        {ws.userRole}
-                      </span>
-                    </div>
-                  </button>
-                ))}
-              </div>
-            )}
-          </>
-        ) : (
-          <div>
-            <button
-              onClick={() => { setSelectedWorkspace(null); setEditMode(false); }}
-              className="text-sm text-muted-foreground hover:text-foreground flex items-center gap-1 mb-4"
-            >
-              ← {t('common.back')}
-            </button>
-
-            <div className="bg-white rounded-xl shadow-sm border overflow-hidden">
-              <div className="p-6 border-b bg-gradient-to-r from-primary/5 to-transparent">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div>
-                    {editMode ? (
-                      <div className="space-y-3">
-                        <Input
-                          value={editForm.name}
-                          onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
-                          className="font-semibold text-lg"
-                        />
-                        <Input
-                          value={editForm.description}
-                          onChange={(e) => setEditForm({ ...editForm, description: e.target.value })}
-                          placeholder={t('workspace.workspaceDescription')}
-                        />
-                        <div className="flex gap-2">
-                          <Button size="sm" onClick={handleUpdate} disabled={actionLoading}>
-                            {t('common.save')}
-                          </Button>
-                          <Button size="sm" variant="outline" onClick={() => setEditMode(false)}>
-                            {t('common.cancel')}
-                          </Button>
-                        </div>
-                      </div>
-                    ) : (
-                      <>
-                        <h2 className="text-xl font-bold">{selectedWorkspace.name}</h2>
-                        {selectedWorkspace.description && (
-                          <p className="text-sm text-muted-foreground mt-1">{selectedWorkspace.description}</p>
-                        )}
-                        <div className="flex items-center gap-2 mt-2">
-                          <span className="text-xs bg-muted px-2 py-0.5 rounded font-mono">{selectedWorkspace.slug}</span>
-                          <button onClick={() => copySlug(selectedWorkspace.slug)} className="text-muted-foreground hover:text-foreground">
-                            {copiedSlug ? <Check className="h-3.5 w-3.5 text-green-500" /> : <Copy className="h-3.5 w-3.5" />}
-                          </button>
-                        </div>
-                      </>
-                    )}
-                  </div>
-                  {!editMode && ['owner', 'admin'].includes(selectedWorkspace.userRole) && (
-                    <div className="flex gap-2">
-                      <Button size="sm" variant="outline" onClick={() => setEditMode(true)}>
-                        <Settings className="h-4 w-4 mr-1" />
-                        {t('common.edit')}
-                      </Button>
-                      {selectedWorkspace.userRole === 'owner' && (
-                        <Button size="sm" variant="outline" className="text-red-600 hover:bg-red-50" onClick={() => handleDelete(selectedWorkspace.id)}>
-                          <Trash2 className="h-4 w-4 mr-1" />
-                          {t('common.delete')}
-                        </Button>
+              <div className="px-6 py-12 text-center text-gray-400 text-sm">{t('common.noResults')}</div>
+            ) : workspaces.map((workspace) => (
+              <div key={workspace.id} className={`px-6 py-5 transition-colors ${currentWorkspace?.id === workspace.id ? 'bg-indigo-50/40 border-l-4 border-l-indigo-500' : 'border-l-4 border-l-transparent'}`}>
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                  <div className="space-y-1 flex-1 min-w-0">
+                    <div className="flex items-center gap-2">
+                      <button className="text-left font-semibold text-gray-900 hover:text-indigo-600 truncate" onClick={() => setCurrentWorkspace(workspace)}>
+                        {workspace.name}
+                      </button>
+                      {currentWorkspace?.id === workspace.id && (
+                        <span className="shrink-0 text-xs bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full font-medium">Active</span>
                       )}
                     </div>
-                  )}
-                </div>
-              </div>
-
-              <div className="p-6">
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="font-semibold flex items-center gap-2">
-                    <Users className="h-5 w-5" />
-                    {t('workspace.members')} ({selectedWorkspace.members.length})
-                  </h3>
-                  {['owner', 'admin'].includes(selectedWorkspace.userRole) && (
-                    <Button size="sm" onClick={() => setShowInviteModal(true)}>
-                      <UserPlus className="h-4 w-4 mr-1" />
-                      {t('workspace.inviteMember')}
-                    </Button>
-                  )}
-                </div>
-
-                <div className="space-y-2">
-                  {selectedWorkspace.members.map((member) => (
-                    <div
-                      key={member.id}
-                      className="flex items-center justify-between p-3 rounded-lg bg-muted/30 hover:bg-muted/50 transition-colors"
-                    >
-                      <div className="flex items-center gap-3">
-                        <div className="h-9 w-9 rounded-full bg-primary/10 flex items-center justify-center font-medium text-primary text-sm">
-                          {member.user.name?.charAt(0)?.toUpperCase() || '?'}
-                        </div>
-                        <div>
-                          <p className="font-medium text-sm">{member.user.name}</p>
-                          <p className="text-xs text-muted-foreground">{member.user.email}</p>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <span className="flex items-center gap-1 text-xs font-medium px-2 py-1 rounded-full bg-white border">
-                          {roleIcon(member.role)}
-                          {member.role}
-                        </span>
-                        {['owner', 'admin'].includes(selectedWorkspace.userRole) &&
-                          member.user.id !== selectedWorkspace.ownerId &&
-                          member.user.id !== (session?.user as any)?.id && (
-                          <button
-                            onClick={() => handleRemoveMember(member.user.id)}
-                            className="text-red-400 hover:text-red-600 p-1"
-                          >
-                            <X className="h-4 w-4" />
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {showCreateModal && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onClick={() => setShowCreateModal(false)}>
-            <div className="bg-white rounded-xl shadow-2xl w-full max-w-md p-6" onClick={(e) => e.stopPropagation()}>
-              <h3 className="text-lg font-semibold mb-4">{t('workspace.newWorkspace')}</h3>
-              <div className="space-y-4">
-                <div>
-                  <Label>{t('workspace.workspaceName')}</Label>
-                  <Input
-                    value={createForm.name}
-                    onChange={(e) => setCreateForm({ ...createForm, name: e.target.value })}
-                    className="mt-1"
-                    autoFocus
-                  />
-                </div>
-                <div>
-                  <Label>{t('workspace.workspaceDescription')}</Label>
-                  <Input
-                    value={createForm.description}
-                    onChange={(e) => setCreateForm({ ...createForm, description: e.target.value })}
-                    className="mt-1"
-                  />
-                </div>
-              </div>
-              <div className="flex justify-end gap-2 mt-6">
-                <Button variant="outline" onClick={() => setShowCreateModal(false)}>{t('common.cancel')}</Button>
-                <Button onClick={handleCreate} disabled={actionLoading || !createForm.name.trim()}>
-                  {actionLoading && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-                  {t('common.create')}
-                </Button>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {showInviteModal && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onClick={() => setShowInviteModal(false)}>
-            <div className="bg-white rounded-xl shadow-2xl w-full max-w-md p-6" onClick={(e) => e.stopPropagation()}>
-              <h3 className="text-lg font-semibold mb-4">{t('workspace.inviteMember')}</h3>
-              <div className="space-y-4">
-                <div>
-                  <Label>{t('workspace.inviteByEmail')}</Label>
-                  <div className="relative mt-1">
-                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <Input
-                      value={inviteEmail}
-                      onChange={(e) => setInviteEmail(e.target.value)}
-                      placeholder="user@example.com"
-                      className="pl-10"
-                      autoFocus
-                    />
+                    <p className="text-xs text-gray-500">
+                      {workspace.memberCount} {t('workspaces.members')} &bull; {t(`workspaces.roles.${workspace.userRole}`)}
+                    </p>
+                    {workspace.description && <p className="text-sm text-gray-600 mt-1">{workspace.description}</p>}
+                  </div>
+                  <div className="flex flex-wrap gap-2 shrink-0">
+                    {currentWorkspace?.id !== workspace.id && (
+                      <Button size="sm" variant="outline" onClick={() => setCurrentWorkspace(workspace)}>{t('workspaces.switchWorkspace')}</Button>
+                    )}
+                    <Button size="sm" variant="outline" onClick={() => startEdit(workspace)}>{t('common.edit')}</Button>
+                    <Link href={`/workspaces/${workspace.slug}/settings`}>
+                      <Button size="sm" variant="outline" className="gap-1.5">
+                        <Settings className="w-3.5 h-3.5" />
+                        Settings
+                      </Button>
+                    </Link>
+                    <Button size="sm" variant="destructive" onClick={() => handleDelete(workspace.id)} disabled={submitting || workspace.userRole !== 'owner'}>{t('common.delete')}</Button>
                   </div>
                 </div>
-                <div>
-                  <Label>{t('workspace.memberRole')}</Label>
-                  <select
-                    value={inviteRole}
-                    onChange={(e) => setInviteRole(e.target.value)}
-                    className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-                  >
-                    <option value="member">{t('common.member')}</option>
-                    <option value="admin">{t('common.admin')}</option>
-                    <option value="viewer">{t('common.viewer')}</option>
-                  </select>
-                </div>
+                {editingId === workspace.id && (
+                  <div className="mt-4 pt-4 border-t border-gray-100 grid gap-3 max-w-lg">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">{t('workspaces.workspaceName')}</label>
+                      <Input value={editName} onChange={(e) => setEditName(e.target.value)} placeholder={t('workspaces.workspaceName')} />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">{t('workspaces.description')}</label>
+                      <Textarea value={editDescription} onChange={(e) => setEditDescription(e.target.value)} placeholder={t('workspaces.description')} rows={3} />
+                    </div>
+                    <div className="flex gap-2">
+                      <Button size="sm" onClick={handleUpdate} disabled={submitting || !editName.trim()}>{t('common.update')}</Button>
+                      <Button size="sm" variant="outline" onClick={() => setEditingId(null)}>{t('common.cancel')}</Button>
+                    </div>
+                  </div>
+                )}
               </div>
-              <div className="flex justify-end gap-2 mt-6">
-                <Button variant="outline" onClick={() => setShowInviteModal(false)}>{t('common.cancel')}</Button>
-                <Button onClick={handleInvite} disabled={actionLoading || !inviteEmail.trim()}>
-                  {actionLoading && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-                  <UserPlus className="h-4 w-4 mr-2" />
-                  {t('workspace.inviteMember')}
-                </Button>
+            ))}
+          </div>
+        </div>
+
+        {/* Team Members */}
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+          <div className="px-6 py-5 border-b border-gray-100">
+            <h2 className="text-lg font-semibold text-gray-900">{t('workspaces.members')}</h2>
+            <p className="mt-1 text-sm text-gray-500">
+              {currentWorkspace ? `Managing members for: ${currentWorkspace.name}` : 'Select a workspace to manage its members.'}
+            </p>
+          </div>
+          {!currentWorkspace ? (
+            <div className="px-6 py-10 text-center text-gray-400 text-sm">{t('workspaces.switchWorkspace')}</div>
+          ) : (
+            <div className="px-6 py-5 space-y-5">
+              <div className="grid gap-3 sm:grid-cols-[1fr_200px_auto] items-end">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">{t('common.email')}</label>
+                  <Input
+                    type="email"
+                    value={inviteEmail}
+                    onChange={(e) => setInviteEmail(e.target.value)}
+                    placeholder="colleague@company.com"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Role</label>
+                  <Select value={inviteRole} onValueChange={setInviteRole}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="admin">{t('workspaces.roles.admin')}</SelectItem>
+                      <SelectItem value="member">{t('workspaces.roles.member')}</SelectItem>
+                      <SelectItem value="viewer">{t('workspaces.roles.viewer')}</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <Button onClick={handleInvite} disabled={submitting || !inviteEmail.trim()}>{t('workspaces.inviteMember')}</Button>
+              </div>
+              <div className="rounded-xl border border-gray-200 overflow-hidden">
+                {currentWorkspace.members.map((member, idx) => (
+                  <div key={member.id} className={`flex items-center justify-between px-4 py-3 ${idx !== 0 ? 'border-t border-gray-100' : ''}`}>
+                    <div>
+                      <p className="text-sm font-medium text-gray-900">{member.user.name}</p>
+                      <p className="text-xs text-gray-500">{member.user.email} &bull; {t(`workspaces.roles.${member.role}`)}</p>
+                    </div>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="text-red-500 hover:text-red-700 hover:bg-red-50"
+                      onClick={() => handleRemoveMember(member.user.id)}
+                      disabled={submitting || member.role === 'owner'}
+                    >
+                      {t('workspaces.removeMember')}
+                    </Button>
+                  </div>
+                ))}
               </div>
             </div>
-          </div>
+          )}
+        </div>
+
+        {/* Usage Widget */}
+        {currentWorkspace && (
+          <WorkspaceUsageWidget />
         )}
+
       </div>
     </MainLayout>
   );

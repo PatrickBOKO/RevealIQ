@@ -30,7 +30,7 @@ export async function GET(
     }
 
     // Check if user is a member
-    const membership = workspace.members.find((m) => m.userId === session.user.id);
+    const membership = workspace.members.find((m: any) => m.userId === session.user.id);
     if (!membership) {
       return NextResponse.json({ error: 'Access denied' }, { status: 403 });
     }
