@@ -140,9 +140,10 @@ export function useFollowups(view: string = 'all') {
   };
 }
 
-export function useNotifications() {
+export function useNotifications(workspaceId?: string | null) {
+  const url = workspaceId ? `/api/notifications?workspaceId=${workspaceId}` : null;
   const { data, error, isLoading, mutate } = useSWR(
-    '/api/notifications',
+    url,
     fetcher,
     {
       ...defaultConfig,
@@ -159,9 +160,10 @@ export function useNotifications() {
   };
 }
 
-export function useGoals() {
+export function useGoals(workspaceId?: string | null) {
+  const url = workspaceId ? `/api/goals?workspaceId=${workspaceId}` : null;
   const { data, error, isLoading, mutate } = useSWR(
-    '/api/goals',
+    url,
     fetcher,
     {
       ...defaultConfig,

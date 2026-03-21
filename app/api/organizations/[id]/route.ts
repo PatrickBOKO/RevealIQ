@@ -4,6 +4,7 @@ import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth-options';
 import { prisma } from '@/lib/prisma';
+import { assertWorkspaceAccess, forbidden, notFound } from '@/lib/workspace-guard';
 
 export async function GET(
   request: Request,
@@ -14,6 +15,7 @@ export async function GET(
     if (!session?.user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
+    const userId = (session.user as any).id;
 
     const organization = await prisma.organization.findUnique({
       where: { id: params.id },
@@ -27,9 +29,8 @@ export async function GET(
       },
     });
 
-    if (!organization) {
-      return NextResponse.json({ error: 'Organization not found' }, { status: 404 });
-    }
+    if (!organization) return notFound('Organization');
+    if (!(await assertWorkspaceAccess(userId, organization.workspaceId))) return forbidden();
 
     return NextResponse.json({
       ...organization,
@@ -54,6 +55,11 @@ export async function PUT(
     if (!session?.user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
+    const userId = (session.user as any).id;
+
+    const existing = await prisma.organization.findUnique({ where: { id: params.id }, select: { workspaceId: true } });
+    if (!existing) return notFound('Organization');
+    if (!(await assertWorkspaceAccess(userId, existing.workspaceId))) return forbidden();
 
     const data = await request.json();
 
@@ -92,6 +98,11 @@ export async function DELETE(
     if (!session?.user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
+    const userId = (session.user as any).id;
+
+    const existing = await prisma.organization.findUnique({ where: { id: params.id }, select: { workspaceId: true } });
+    if (!existing) return notFound('Organization');
+    if (!(await assertWorkspaceAccess(userId, existing.workspaceId))) return forbidden();
 
     await prisma.organization.delete({ where: { id: params.id } });
 

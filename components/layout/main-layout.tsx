@@ -1,13 +1,11 @@
 'use client';
 
 import { useSession } from 'next-auth/react';
-import { useRouter, usePathname } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { useEffect, useState, useCallback } from 'react';
 import Sidebar from './sidebar';
 import Header from './header';
 import { cn } from '@/lib/utils';
-import { OnboardingProvider } from '@/contexts/onboarding-context';
-import OnboardingModal from '@/components/onboarding/onboarding-modal';
 
 interface MainLayoutProps {
   children: React.ReactNode;
@@ -18,7 +16,6 @@ interface MainLayoutProps {
 export default function MainLayout({ children, title, subtitle }: MainLayoutProps) {
   const { data: session, status } = useSession() || {};
   const router = useRouter();
-  const pathname = usePathname();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
@@ -56,30 +53,27 @@ export default function MainLayout({ children, title, subtitle }: MainLayoutProp
   }
 
   return (
-    <OnboardingProvider>
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-50">
-        <Sidebar
-          isOpen={sidebarOpen}
-          onClose={handleCloseSidebar}
-          collapsed={sidebarCollapsed}
-          onToggleCollapse={handleToggleCollapse}
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-50">
+      <Sidebar
+        isOpen={sidebarOpen}
+        onClose={handleCloseSidebar}
+        collapsed={sidebarCollapsed}
+        onToggleCollapse={handleToggleCollapse}
+      />
+      <div className={cn(
+        'transition-all duration-300 min-h-screen',
+        'lg:pl-64',
+        sidebarCollapsed && 'lg:pl-20'
+      )}>
+        <Header
+          title={title}
+          subtitle={subtitle}
+          onMenuClick={() => setSidebarOpen(true)}
         />
-        <div className={cn(
-          'transition-all duration-300 min-h-screen',
-          'lg:pl-64',
-          sidebarCollapsed && 'lg:pl-20'
-        )}>
-          <Header
-            title={title}
-            subtitle={subtitle}
-            onMenuClick={() => setSidebarOpen(true)}
-          />
-          <main className="p-4 md:p-6 lg:p-8">
-            {children}
-          </main>
-        </div>
-        <OnboardingModal />
+        <main className="p-4 md:p-6 lg:p-8">
+          {children}
+        </main>
       </div>
-    </OnboardingProvider>
+    </div>
   );
 }

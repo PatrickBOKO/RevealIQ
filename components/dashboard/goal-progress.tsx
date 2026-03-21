@@ -7,6 +7,7 @@ import { formatCurrency } from '@/lib/utils';
 import { Target, Edit2, Check, X, TrendingUp, Award } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useGoals } from '@/hooks/use-realtime-data';
+import { useWorkspace } from '@/contexts/workspace-context';
 
 const MONTH_NAMES = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -14,7 +15,8 @@ const MONTH_NAMES = [
 ];
 
 export default function GoalProgress() {
-  const { goalData: data, isLoading: loading, mutate } = useGoals();
+  const { currentWorkspace } = useWorkspace();
+  const { goalData: data, isLoading: loading, mutate } = useGoals(currentWorkspace?.id);
   const [editing, setEditing] = useState(false);
   const [goalValue, setGoalValue] = useState('');
   const [saving, setSaving] = useState(false);
@@ -41,6 +43,7 @@ export default function GoalProgress() {
           month: data?.month,
           year: data?.year,
           type: 'monthly',
+          workspaceId: currentWorkspace?.id,
         }),
       });
 

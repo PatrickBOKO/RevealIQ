@@ -18,15 +18,21 @@ export async function GET(request: Request) {
     const organizationId = searchParams.get('organizationId');
     const workspaceId = searchParams.get('workspaceId');
 
-    const where: any = {};
-
-    // Filter by workspace if provided
-    if (workspaceId) {
-      where.workspaceId = workspaceId;
+    if (!workspaceId) {
+      return NextResponse.json({ error: 'workspaceId is required' }, { status: 400 });
     }
 
+    const membership = await prisma.workspaceMember.findFirst({
+      where: { userId: auth.user.id, workspaceId },
+    });
+    if (!membership) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    }
+
+    const where: any = { workspaceId };
+
     if (organizationId) where.organizationId = organizationId;
-    
+
     if (search) {
       // Sanitize search input
       const sanitizedSearch = sanitizeForStorage(search);
@@ -78,8 +84,19 @@ export async function POST(request: Request) {
 
     const data = validation.data;
 
+    if (!data.workspaceId) {
+      return NextResponse.json({ error: 'workspaceId is required' }, { status: 400 });
+    }
+
+    const membership = await prisma.workspaceMember.findFirst({
+      where: { userId: auth.user.id, workspaceId: data.workspaceId },
+    });
+    if (!membership) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    }
+
     // Check plan limits
-    const currentCount = await prisma.contact.count({ where: { ownerId: auth.user.id } });
+    const currentCount = await prisma.contact.count({ where: { workspaceId: data.workspaceId } });
     const limitCheck = await checkPlanLimit(auth.user.id, 'contacts', currentCount);
     if (!limitCheck.allowed) {
       return errorResponses.badRequest(
@@ -97,7 +114,7 @@ export async function POST(request: Request) {
         position: data.position ? sanitizeForStorage(data.position) : null,
         notes: data.notes ? sanitizeForStorage(data.notes) : null,
         organizationId: data.organizationId || null,
-        workspaceId: data.workspaceId || null,
+        workspaceId: data.workspaceId,
         ownerId: auth.user.id,
       },
       include: {

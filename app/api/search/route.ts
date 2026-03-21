@@ -4,6 +4,7 @@ import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth-options';
 import prisma from '@/lib/prisma';
+import { getUserWorkspaceIds } from '@/lib/workspace-guard';
 
 export async function GET(request: Request) {
   try {
@@ -11,6 +12,7 @@ export async function GET(request: Request) {
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
+    const userId = (session.user as any).id;
 
     const { searchParams } = new URL(request.url);
     const query = searchParams.get('q')?.toLowerCase() || '';
@@ -19,9 +21,16 @@ export async function GET(request: Request) {
       return NextResponse.json({ deals: [], contacts: [], organizations: [] });
     }
 
+    const workspaceIds = await getUserWorkspaceIds(userId);
+
+    if (workspaceIds.length === 0) {
+      return NextResponse.json({ deals: [], contacts: [], organizations: [] });
+    }
+
     // Search deals
     const deals = await prisma.deal.findMany({
       where: {
+        workspaceId: { in: workspaceIds },
         OR: [
           { name: { contains: query, mode: 'insensitive' } },
           { organization: { companyName: { contains: query, mode: 'insensitive' } } },
@@ -38,6 +47,7 @@ export async function GET(request: Request) {
     // Search contacts
     const contacts = await prisma.contact.findMany({
       where: {
+        workspaceId: { in: workspaceIds },
         OR: [
           { name: { contains: query, mode: 'insensitive' } },
           { email: { contains: query, mode: 'insensitive' } },
@@ -53,6 +63,7 @@ export async function GET(request: Request) {
     // Search organizations
     const organizations = await prisma.organization.findMany({
       where: {
+        workspaceId: { in: workspaceIds },
         OR: [
           { companyName: { contains: query, mode: 'insensitive' } },
           { industry: { contains: query, mode: 'insensitive' } },

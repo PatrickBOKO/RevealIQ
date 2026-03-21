@@ -11,17 +11,24 @@ export async function GET(request: Request) {
     if (!session?.user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
+    const userId = (session.user as any).id;
 
     const { searchParams } = new URL(request.url);
     const search = searchParams.get('search');
     const workspaceId = searchParams.get('workspaceId');
 
-    const where: any = {};
-
-    // Filter by workspace if provided
-    if (workspaceId) {
-      where.workspaceId = workspaceId;
+    if (!workspaceId) {
+      return NextResponse.json({ error: 'workspaceId is required' }, { status: 400 });
     }
+
+    const membership = await prisma.workspaceMember.findFirst({
+      where: { userId, workspaceId },
+    });
+    if (!membership) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    }
+
+    const where: any = { workspaceId };
 
     if (search) {
       where.OR = [
@@ -59,9 +66,20 @@ export async function POST(request: Request) {
     if (!session?.user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
+    const userId = (session.user as any).id;
 
     const data = await request.json();
-    const userId = (session.user as any).id;
+
+    if (!data.workspaceId) {
+      return NextResponse.json({ error: 'workspaceId is required' }, { status: 400 });
+    }
+
+    const membership = await prisma.workspaceMember.findFirst({
+      where: { userId, workspaceId: data.workspaceId },
+    });
+    if (!membership) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    }
 
     const organization = await prisma.organization.create({
       data: {
@@ -71,7 +89,7 @@ export async function POST(request: Request) {
         location: data.location || null,
         size: data.size || null,
         annualRevenue: data.annualRevenue || null,
-        workspaceId: data.workspaceId || null,
+        workspaceId: data.workspaceId,
         ownerId: userId,
       },
       include: {

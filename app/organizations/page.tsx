@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import MainLayout from '@/components/layout/main-layout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Organization } from '@/types';
 import { formatCurrency } from '@/lib/utils';
 import { useTranslation } from '@/contexts/language-context';
+import { useWorkspace } from '@/contexts/workspace-context';
 import { Plus, Search, Pencil, Trash2, Building2, Globe, MapPin, Users, Briefcase } from 'lucide-react';
 import toast from 'react-hot-toast';
 
@@ -17,6 +18,7 @@ const INDUSTRIES = ['Technology', 'Software', 'Consulting', 'Marketing', 'Financ
 
 export default function OrganizationsPage() {
   const { t } = useTranslation();
+  const { currentWorkspace } = useWorkspace();
   const [organizations, setOrganizations] = useState<Organization[]>([]);
   const [loading, setLoading] = useState(true);
   const [formOpen, setFormOpen] = useState(false);
@@ -31,20 +33,23 @@ export default function OrganizationsPage() {
     annualRevenue: '',
   });
 
-  useEffect(() => {
-    fetchOrganizations();
-  }, []);
-
-  const fetchOrganizations = async () => {
+  const fetchOrganizations = useCallback(async () => {
+    if (!currentWorkspace?.id) return;
     try {
-      const res = await fetch('/api/organizations');
+      const params = new URLSearchParams({ workspaceId: currentWorkspace.id });
+      if (search) params.set('search', search);
+      const res = await fetch(`/api/organizations?${params.toString()}`);
       if (res.ok) setOrganizations(await res.json());
     } catch (error) {
       console.error('Error fetching organizations:', error);
     } finally {
       setLoading(false);
     }
-  };
+  }, [currentWorkspace?.id, search]);
+
+  useEffect(() => {
+    fetchOrganizations();
+  }, [fetchOrganizations]);
 
   const handleOpenForm = (org?: Organization) => {
     if (org) {
@@ -81,6 +86,7 @@ export default function OrganizationsPage() {
         body: JSON.stringify({
           ...form,
           annualRevenue: form.annualRevenue ? parseFloat(form.annualRevenue.replace(/[^0-9.]/g, '')) : null,
+          workspaceId: currentWorkspace?.id,
         }),
       });
 

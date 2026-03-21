@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Bell, AlertTriangle, Clock, Activity, Calendar } from 'lucide-react';
 import { formatDate } from '@/lib/utils';
 import { useNotifications } from '@/hooks/use-realtime-data';
+import { useWorkspace } from '@/contexts/workspace-context';
 
 interface Notification {
   id: string;
@@ -18,7 +19,8 @@ interface Notification {
 
 export default function NotificationBell() {
   const router = useRouter();
-  const { notifications, unreadCount, isLoading, mutate } = useNotifications();
+  const { currentWorkspace } = useWorkspace();
+  const { notifications, unreadCount, isLoading, mutate } = useNotifications(currentWorkspace?.id);
   const [isOpen, setIsOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
 

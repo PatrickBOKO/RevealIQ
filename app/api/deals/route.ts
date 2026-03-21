@@ -30,17 +30,25 @@ export async function GET(request: Request) {
       sortBy = 'updatedAt';
     }
 
-    const where: any = {};
-
-    // Filter by workspace if provided
-    if (workspaceId) {
-      where.workspaceId = workspaceId;
+    // Require workspaceId
+    if (!workspaceId) {
+      return NextResponse.json({ error: 'workspaceId is required' }, { status: 400 });
     }
+
+    // Verify workspace membership
+    const membership = await prisma.workspaceMember.findFirst({
+      where: { userId: auth.user.id, workspaceId },
+    });
+    if (!membership) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    }
+
+    const where: any = { workspaceId };
 
     if (stage && stage !== 'all') where.stage = stage;
     if (status && status !== 'all') where.status = status;
     if (priority && priority !== 'all') where.priority = priority;
-    
+
     if (search) {
       // Sanitize search input
       const sanitizedSearch = sanitizeForStorage(search);
@@ -99,8 +107,21 @@ export async function POST(request: Request) {
 
     const data = validation.data;
 
+    // Require workspaceId
+    if (!data.workspaceId) {
+      return NextResponse.json({ error: 'workspaceId is required' }, { status: 400 });
+    }
+
+    // Verify workspace membership
+    const membership = await prisma.workspaceMember.findFirst({
+      where: { userId: auth.user.id, workspaceId: data.workspaceId },
+    });
+    if (!membership) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    }
+
     // Check plan limits
-    const currentCount = await prisma.deal.count({ where: { ownerId: auth.user.id } });
+    const currentCount = await prisma.deal.count({ where: { workspaceId: data.workspaceId } });
     const limitCheck = await checkPlanLimit(auth.user.id, 'deals', currentCount);
     if (!limitCheck.allowed) {
       return errorResponses.badRequest(
@@ -115,7 +136,7 @@ export async function POST(request: Request) {
         organizationId: data.organizationId || null,
         contactId: data.contactId || null,
         ownerId: auth.user.id,
-        workspaceId: data.workspaceId || null,
+        workspaceId: data.workspaceId,
         stage: data.stage || 'Lead',
         status: data.status || 'Open',
         value: typeof data.value === 'string' ? parseFloat(data.value) : data.value,

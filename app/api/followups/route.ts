@@ -5,10 +5,10 @@ import { prisma } from '@/lib/prisma';
 import { requireAuth, errorResponses } from '@/lib/security/auth';
 import { createFollowUpSchema } from '@/lib/security/validation';
 import { sanitizeForStorage } from '@/lib/security/sanitize';
+import { getUserWorkspaceMembership } from '@/lib/workspace-guard';
 
 export async function GET(request: Request) {
   try {
-    // Require authentication
     const auth = await requireAuth();
     if (!auth.success) return auth.response;
 
@@ -16,15 +16,25 @@ export async function GET(request: Request) {
     const status = searchParams.get('status');
     const dealId = searchParams.get('dealId');
     const view = searchParams.get('view') || 'all';
+    const workspaceId = searchParams.get('workspaceId');
+
+    if (!workspaceId) {
+      return NextResponse.json({ error: 'workspaceId is required' }, { status: 400 });
+    }
+
+    const membership = await getUserWorkspaceMembership(auth.user.id, workspaceId);
+    if (!membership) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    }
 
     const where: any = {
-      userId: auth.user.id
+      userId: auth.user.id,
+      deal: { workspaceId },
     };
 
     if (status) where.status = status;
     if (dealId) where.dealId = dealId;
 
-    // Handle different views
     const now = new Date();
     const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const todayEnd = new Date(todayStart.getTime() + 24 * 60 * 60 * 1000);
@@ -41,8 +51,8 @@ export async function GET(request: Request) {
       where.status = 'pending';
     } else if (view === 'completed') {
       where.status = 'completed';
-    } else if (view === 'pending' || view === 'all') {
-      if (view === 'pending') where.status = 'pending';
+    } else if (view === 'pending') {
+      where.status = 'pending';
     }
 
     const followups = await prisma.followUp.findMany({
@@ -63,17 +73,11 @@ export async function GET(request: Request) {
       ]
     });
 
-    // Calculate isOverdue and daysUntilDue for each followup
     const enrichedFollowups = followups.map((followup: any) => {
       const dueDate = new Date(followup.dueDate);
       const isOverdue = followup.status === 'pending' && dueDate < todayStart;
       const daysUntilDue = Math.ceil((dueDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
-
-      return {
-        ...followup,
-        isOverdue,
-        daysUntilDue
-      };
+      return { ...followup, isOverdue, daysUntilDue };
     });
 
     return NextResponse.json(enrichedFollowups);
@@ -85,11 +89,9 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    // Require authentication
     const auth = await requireAuth();
     if (!auth.success) return auth.response;
 
-    // Parse request body
     let body;
     try {
       body = await request.json();
@@ -97,7 +99,6 @@ export async function POST(request: Request) {
       return errorResponses.badRequest('Invalid JSON body');
     }
 
-    // Validate input
     const validation = createFollowUpSchema.safeParse(body);
     if (!validation.success) {
       return errorResponses.validationError(
@@ -107,16 +108,22 @@ export async function POST(request: Request) {
 
     const data = validation.data;
 
-    // Verify deal exists and user has access
     const deal = await prisma.deal.findUnique({
-      where: { id: data.dealId }
+      where: { id: data.dealId },
+      select: { id: true, workspaceId: true },
     });
 
-    if (!deal) {
-      return errorResponses.notFound('Deal');
+    if (!deal) return errorResponses.notFound('Deal');
+
+    if (!deal.workspaceId) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
-    // Create follow-up with sanitized data
+    const membership = await getUserWorkspaceMembership(auth.user.id, deal.workspaceId);
+    if (!membership) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    }
+
     const followup = await prisma.followUp.create({
       data: {
         dealId: data.dealId,
@@ -139,7 +146,6 @@ export async function POST(request: Request) {
       }
     });
 
-    // Create activity record
     await prisma.activity.create({
       data: {
         dealId: data.dealId,

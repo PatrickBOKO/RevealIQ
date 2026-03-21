@@ -249,7 +249,26 @@
       "Edit(components/workspace/**)",
       "Bash(journalctl *)",
       "Bash(pgrep *)",
-      "Bash(tar *)"
+      "Bash(tar *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git push origin *)",
+      "Edit(app/*)",
+      "Bash(node_modules/.bin/prisma *)",
+      "Bash(node *)",
+      "Bash(node *)",
+      "Bash(node *)",
+      "Bash(node *)",
+      "Bash(node *)",
+      "Bash(node *)",
+      "Bash(PGPASSWORD='26PN0&BYc2C00riQ' *)",
+      "Bash(node *)",
+      "Bash(response:', *)",
+      "Bash(systemctl *)",
+      "Bash(sed *)",
+      "Edit(hooks/*)",
+      "Edit(components/dashboard/**)",
+      "Edit(app/organizations/**)"
     ]
   }
 }

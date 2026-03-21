@@ -4,62 +4,68 @@ import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth-options';
 import prisma from '@/lib/prisma';
+import { getUserWorkspaceMembership } from '@/lib/workspace-guard';
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
     const session = await getServerSession(authOptions);
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+    const userId = (session.user as any).id;
+
+    const { searchParams } = new URL(request.url);
+    const workspaceId = searchParams.get('workspaceId');
+
+    if (!workspaceId) {
+      return NextResponse.json({ error: 'workspaceId is required' }, { status: 400 });
+    }
+
+    const membership = await getUserWorkspaceMembership(userId, workspaceId);
+    if (!membership) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
     const currentDate = new Date();
     const currentMonth = currentDate.getMonth() + 1;
     const currentYear = currentDate.getFullYear();
 
-    // Get current month's goal
     const goal = await prisma.goal.findFirst({
       where: {
-        userId: session.user.id,
+        userId,
+        workspaceId,
         type: 'monthly',
         year: currentYear,
         month: currentMonth,
       },
     });
 
-    // Calculate current month's revenue (closed won deals)
     const startOfMonth = new Date(currentYear, currentMonth - 1, 1);
     const endOfMonth = new Date(currentYear, currentMonth, 0, 23, 59, 59);
 
     const wonDeals = await prisma.deal.findMany({
       where: {
+        workspaceId,
         stage: 'Closed Won',
-        updatedAt: {
-          gte: startOfMonth,
-          lte: endOfMonth,
-        },
+        updatedAt: { gte: startOfMonth, lte: endOfMonth },
       },
     });
 
     const currentRevenue = wonDeals.reduce(
-      (sum: number, deal: any) => sum + Number(deal.value),
-      0
+      (sum: number, deal: any) => sum + Number(deal.value), 0
     );
 
-    // Calculate forecast for the month
     const openDeals = await prisma.deal.findMany({
       where: {
+        workspaceId,
         status: 'Open',
         stage: { notIn: ['Closed Won', 'Closed Lost'] },
-        expectedClose: {
-          gte: startOfMonth,
-          lte: endOfMonth,
-        },
+        expectedClose: { gte: startOfMonth, lte: endOfMonth },
       },
     });
 
     const forecastRevenue = openDeals.reduce(
-      (sum: number, deal: any) => sum + (Number(deal.value) * deal.probability) / 100,
-      0
+      (sum: number, deal: any) => sum + (Number(deal.value) * deal.probability) / 100, 0
     );
 
     return NextResponse.json({
@@ -83,20 +89,27 @@ export async function POST(request: Request) {
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
+    const userId = (session.user as any).id;
 
     const body = await request.json();
-    const { targetValue, month, year, type = 'monthly' } = body;
+    const { targetValue, month, year, type = 'monthly', workspaceId } = body;
 
-    if (!targetValue || !year) {
+    if (!targetValue || !year || !workspaceId) {
       return NextResponse.json(
-        { error: 'Target value and year are required' },
+        { error: 'targetValue, year, and workspaceId are required' },
         { status: 400 }
       );
     }
 
+    const membership = await getUserWorkspaceMembership(userId, workspaceId);
+    if (!membership) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    }
+
     const existingGoal = await prisma.goal.findFirst({
       where: {
-        userId: session.user.id,
+        userId,
+        workspaceId,
         type,
         year,
         month: month || null,
@@ -112,7 +125,8 @@ export async function POST(request: Request) {
     } else {
       goal = await prisma.goal.create({
         data: {
-          userId: session.user.id,
+          userId,
+          workspaceId,
           type,
           targetValue: parseFloat(targetValue),
           month: month || null,

@@ -6,9 +6,13 @@ const transporter = nodemailer.createTransport({
   host: process.env.SMTP_HOST || 'smtp.gmail.com',
   port: parseInt(process.env.SMTP_PORT || '587'),
   secure: process.env.SMTP_SECURE === 'true',
+  requireTLS: true,
   auth: {
     user: process.env.SMTP_USER,
     pass: process.env.SMTP_PASSWORD,
+  },
+  tls: {
+    rejectUnauthorized: false,
   },
 });
 
@@ -22,21 +26,22 @@ export interface EmailOptions {
 export async function sendEmail(options: EmailOptions): Promise<boolean> {
   try {
     if (!process.env.SMTP_USER || !process.env.SMTP_PASSWORD) {
-      console.log('Email credentials not configured, skipping email send');
+      console.error('[Email] SMTP credentials not configured — SMTP_USER or SMTP_PASSWORD missing');
       return false;
     }
 
-    await transporter.sendMail({
-      from: `"RevealIQ CRM" <${process.env.SMTP_USER}>`,
+    const info = await transporter.sendMail({
+      from: `"RevealIQ CRM" <${process.env.SMTP_FROM || process.env.SMTP_USER}>`,
       to: options.to,
       subject: options.subject,
       html: options.html,
       text: options.text,
     });
 
+    console.log(`[Email] Sent to ${options.to} | subject: "${options.subject}" | messageId: ${info.messageId} | response: ${info.response}`);
     return true;
-  } catch (error) {
-    console.error('Error sending email:', error);
+  } catch (error: any) {
+    console.error(`[Email] Failed to send to ${options.to} | subject: "${options.subject}" | error: ${error?.message} | code: ${error?.code} | response: ${error?.response}`);
     return false;
   }
 }

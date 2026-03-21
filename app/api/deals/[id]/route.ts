@@ -4,6 +4,7 @@ import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth-options';
 import { prisma } from '@/lib/prisma';
+import { assertWorkspaceAccess, forbidden, notFound } from '@/lib/workspace-guard';
 
 export async function GET(
   request: Request,
@@ -14,6 +15,7 @@ export async function GET(
     if (!session?.user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
+    const userId = (session.user as any).id;
 
     const deal = await prisma.deal.findUnique({
       where: { id: params.id },
@@ -28,9 +30,8 @@ export async function GET(
       },
     });
 
-    if (!deal) {
-      return NextResponse.json({ error: 'Deal not found' }, { status: 404 });
-    }
+    if (!deal) return notFound('Deal');
+    if (!(await assertWorkspaceAccess(userId, deal.workspaceId))) return forbidden();
 
     return NextResponse.json({
       ...deal,
@@ -51,13 +52,14 @@ export async function PUT(
     if (!session?.user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
-
-    const data = await request.json();
     const userId = (session.user as any).id;
 
-    // Get old deal to check for stage change
-    const oldDeal = await prisma.deal.findUnique({ where: { id: params.id } });
-    const stageChanged = oldDeal && data.stage && oldDeal.stage !== data.stage;
+    const existing = await prisma.deal.findUnique({ where: { id: params.id }, select: { workspaceId: true, stage: true } });
+    if (!existing) return notFound('Deal');
+    if (!(await assertWorkspaceAccess(userId, existing.workspaceId))) return forbidden();
+
+    const data = await request.json();
+    const stageChanged = data.stage && existing.stage !== data.stage;
 
     const updateData: any = {};
     if (data.name !== undefined) updateData.name = data.name;
@@ -84,14 +86,13 @@ export async function PUT(
       },
     });
 
-    // Log activity if stage changed
     if (stageChanged) {
       await prisma.activity.create({
         data: {
           dealId: deal.id,
           userId,
           type: 'stage_change',
-          notes: `Stage changed from ${oldDeal?.stage} to ${data.stage}`,
+          notes: `Stage changed from ${existing.stage} to ${data.stage}`,
         },
       });
     }
@@ -115,6 +116,11 @@ export async function DELETE(
     if (!session?.user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
+    const userId = (session.user as any).id;
+
+    const existing = await prisma.deal.findUnique({ where: { id: params.id }, select: { workspaceId: true } });
+    if (!existing) return notFound('Deal');
+    if (!(await assertWorkspaceAccess(userId, existing.workspaceId))) return forbidden();
 
     await prisma.deal.delete({ where: { id: params.id } });
 

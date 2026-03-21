@@ -43,6 +43,7 @@ export const authOptions: NextAuthOptions = {
           email: user.email,
           name: user.name,
           role: user.role,
+          hasSeenOnboarding: user.hasSeenOnboarding,
         };
       },
     }),
@@ -61,20 +62,25 @@ export const authOptions: NextAuthOptions = {
         token.id = user.id;
         token.role = (user as any).role;
         token.email = user.email;
+        token.hasSeenOnboarding = (user as any).hasSeenOnboarding ?? false;
       }
-      
+
       // Handle session updates
       if (trigger === 'update' && session) {
         if (session.name) token.name = session.name;
         if (session.role) token.role = session.role;
+        if (session.hasSeenOnboarding !== undefined) {
+          token.hasSeenOnboarding = session.hasSeenOnboarding;
+        }
       }
-      
+
       return token;
     },
     async session({ session, token }) {
       if (session.user) {
         (session.user as any).id = token.id;
         (session.user as any).role = token.role;
+        (session.user as any).hasSeenOnboarding = token.hasSeenOnboarding ?? false;
         session.user.email = token.email as string;
         session.user.name = token.name as string;
       }

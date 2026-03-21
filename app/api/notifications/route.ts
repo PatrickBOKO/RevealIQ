@@ -4,8 +4,9 @@ import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth-options';
 import prisma from '@/lib/prisma';
+import { getUserWorkspaceMembership } from '@/lib/workspace-guard';
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
     const session = await getServerSession(authOptions);
     if (!session?.user?.id) {
@@ -13,13 +14,25 @@ export async function GET() {
     }
 
     const userId = (session.user as any).id;
+    const { searchParams } = new URL(request.url);
+    const workspaceId = searchParams.get('workspaceId');
+
+    if (!workspaceId) {
+      return NextResponse.json({ error: 'workspaceId is required' }, { status: 400 });
+    }
+
+    const membership = await getUserWorkspaceMembership(userId, workspaceId);
+    if (!membership) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    }
+
     const now = new Date();
     const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
     const threeDaysAgo = new Date(now.getTime() - 3 * 24 * 60 * 60 * 1000);
 
-    // Get deals needing follow-up (last contact > 7 days) scoped to user
     const followupDeals = await prisma.deal.findMany({
       where: {
+        workspaceId,
         ownerId: userId,
         status: 'Open',
         stage: { notIn: ['Closed Won', 'Closed Lost'] },
@@ -30,11 +43,11 @@ export async function GET() {
       orderBy: { lastContactDate: 'asc' },
     });
 
-    // Get recent activities scoped to user
     const recentActivities = await prisma.activity.findMany({
       where: {
         userId,
         createdAt: { gte: threeDaysAgo },
+        deal: { workspaceId },
       },
       include: {
         deal: { include: { organization: true } },
@@ -44,17 +57,14 @@ export async function GET() {
       orderBy: { createdAt: 'desc' },
     });
 
-    // Get deals closing soon (within 7 days) scoped to user
     const nextWeek = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
     const closingDeals = await prisma.deal.findMany({
       where: {
+        workspaceId,
         ownerId: userId,
         status: 'Open',
         stage: { notIn: ['Closed Won', 'Closed Lost'] },
-        expectedClose: {
-          gte: now,
-          lte: nextWeek,
-        },
+        expectedClose: { gte: now, lte: nextWeek },
       },
       include: { organization: true },
       take: 5,
